@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import { Navbar } from "@/components/layout/Navbar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,16 +11,25 @@ import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 
-export default function ExplorePage() {
-  const [carModel, setCarModel] = useState("");
+function ExploreContent() {
+  const searchParams = useSearchParams();
+  const queryParam = searchParams.get("q");
+  
+  const [carModel, setCarModel] = useState(queryParam || "");
   const [loading, setLoading] = useState(false);
   const [consensus, setConsensus] = useState<AiReviewConsensusOutput | null>(null);
 
-  const handleSearch = async () => {
-    if (!carModel) return;
+  useEffect(() => {
+    if (queryParam) {
+      handleSearch(queryParam);
+    }
+  }, [queryParam]);
+
+  const handleSearch = async (model = carModel) => {
+    if (!model) return;
     setLoading(true);
     try {
-      const data = await aiReviewConsensus({ carModel });
+      const data = await aiReviewConsensus({ carModel: model });
       setConsensus(data);
     } catch (error) {
       console.error(error);
@@ -58,7 +68,7 @@ export default function ExplorePage() {
               />
             </div>
             <Button 
-              onClick={handleSearch} 
+              onClick={() => handleSearch()} 
               disabled={loading || !carModel}
               className="h-16 px-10 bg-primary hover:bg-primary/90 text-primary-foreground font-bold"
             >
@@ -140,5 +150,13 @@ export default function ExplorePage() {
         )}
       </main>
     </div>
+  );
+}
+
+export default function ExplorePage() {
+  return (
+    <Suspense fallback={<div className="flex items-center justify-center min-h-screen"><Loader2 className="animate-spin text-primary w-12 h-12" /></div>}>
+      <ExploreContent />
+    </Suspense>
   );
 }

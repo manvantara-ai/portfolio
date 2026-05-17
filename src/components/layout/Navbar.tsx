@@ -1,17 +1,30 @@
 "use client";
 
 import Link from "next/link";
-import { Gauge, Search, Layers, PenLine, DollarSign, Newspaper, Menu } from "lucide-react";
+import { Gauge, Search, Layers, PenLine, DollarSign, Newspaper, Menu, LogOut, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
   SheetContent,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useState } from "react";
+import { useAuth, useUser } from "@/firebase";
+import { signInWithPopup, GoogleAuthProvider, signOut } from "firebase/auth";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
+  const auth = useAuth();
+  const { user } = useUser();
 
   const navLinks = [
     { href: "/", label: "Home", icon: Gauge },
@@ -21,6 +34,24 @@ export function Navbar() {
     { href: "/news", label: "News", icon: Newspaper },
     { href: "/submit", label: "Submit Review", icon: PenLine },
   ];
+
+  const handleSignIn = async () => {
+    if (!auth) return;
+    try {
+      await signInWithPopup(auth, new GoogleAuthProvider());
+    } catch (error) {
+      console.error("Sign in error:", error);
+    }
+  };
+
+  const handleSignOut = async () => {
+    if (!auth) return;
+    try {
+      await signOut(auth);
+    } catch (error) {
+      console.error("Sign out error:", error);
+    }
+  };
 
   return (
     <nav className="sticky top-0 z-50 w-full border-b border-white/5 bg-background/80 backdrop-blur-xl">
@@ -46,9 +77,42 @@ export function Navbar() {
               {link.label}
             </Link>
           ))}
-          <Button variant="outline" className="border-primary/50 text-primary hover:bg-primary/10 h-9">
-            Sign In
-          </Button>
+          
+          {user ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="relative h-10 w-10 rounded-full">
+                  <Avatar className="h-10 w-10 border border-primary/20">
+                    <AvatarImage src={user.photoURL || ""} alt={user.displayName || ""} />
+                    <AvatarFallback className="bg-primary/10 text-primary">
+                      {user.displayName?.charAt(0) || <User className="w-4 h-4" />}
+                    </AvatarFallback>
+                  </Avatar>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="w-56" align="end" forceMount>
+                <DropdownMenuLabel className="font-normal">
+                  <div className="flex flex-col space-y-1">
+                    <p className="text-sm font-medium leading-none">{user.displayName}</p>
+                    <p className="text-xs leading-none text-muted-foreground">{user.email}</p>
+                  </div>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={handleSignOut} className="text-destructive focus:text-destructive">
+                  <LogOut className="mr-2 h-4 w-4" />
+                  <span>Sign out</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <Button 
+              onClick={handleSignIn}
+              variant="outline" 
+              className="border-primary/50 text-primary hover:bg-primary/10 h-9"
+            >
+              Sign In
+            </Button>
+          )}
         </div>
 
         {/* Mobile Nav */}
@@ -72,9 +136,16 @@ export function Navbar() {
                     {link.label}
                   </Link>
                 ))}
-                <Button className="mt-4 bg-primary text-primary-foreground">
-                  Sign In
-                </Button>
+                
+                {user ? (
+                  <Button onClick={handleSignOut} variant="destructive" className="mt-4">
+                    Sign Out
+                  </Button>
+                ) : (
+                  <Button onClick={handleSignIn} className="mt-4 bg-primary text-primary-foreground">
+                    Sign In
+                  </Button>
+                )}
               </div>
             </SheetContent>
           </Sheet>

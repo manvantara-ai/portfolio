@@ -1,12 +1,18 @@
+"use client";
+
+import { useState } from "react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search, ChevronRight, Zap, Shield, Cpu, TrendingUp, Gauge, Car, DollarSign, Newspaper } from "lucide-react";
+import { Search, ChevronRight, Zap, TrendingUp, Gauge, Car, DollarSign, Newspaper } from "lucide-react";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 export default function Home() {
+  const router = useRouter();
+  const [searchQuery, setSearchQuery] = useState("");
   const heroImage = PlaceHolderImages.find(img => img.id === "hero-car");
 
   const categories = [
@@ -16,6 +22,12 @@ export default function Home() {
     { label: "Luxury", icon: Car, href: "/explore?type=Luxury" },
     { label: "EV", icon: Zap, href: "/explore?type=EV" },
   ];
+
+  const handleSearch = (e?: React.FormEvent) => {
+    e?.preventDefault();
+    if (!searchQuery.trim()) return;
+    router.push(`/explore?q=${encodeURIComponent(searchQuery)}`);
+  };
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -45,23 +57,25 @@ export default function Home() {
               Distilling thousands of automotive reviews into a single AI-powered truth. 
             </p>
             
-            <div className="flex flex-col md:flex-row gap-4">
+            <form onSubmit={handleSearch} className="flex flex-col md:flex-row gap-4">
               <div className="relative flex-1">
                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground w-5 h-5" />
                 <Input 
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Analyze any car (e.g. BMW M3 2024)..." 
                   className="pl-12 h-14 bg-white/5 border-white/10 text-lg focus:ring-primary"
                 />
               </div>
-              <Button size="lg" className="h-14 px-8 bg-primary hover:bg-primary/90 text-primary-foreground text-lg">
+              <Button type="submit" size="lg" className="h-14 px-8 bg-primary hover:bg-primary/90 text-primary-foreground text-lg">
                 Start Analysis
               </Button>
-            </div>
+            </form>
           </div>
         </div>
       </section>
 
-      {/* Categories / Body Types (CarDekho Style) */}
+      {/* Categories / Body Types */}
       <section className="py-12 border-y border-white/5 bg-black/20">
         <div className="container mx-auto px-4">
           <div className="flex flex-wrap justify-center gap-6 md:gap-12">
