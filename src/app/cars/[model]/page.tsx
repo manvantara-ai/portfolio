@@ -1,4 +1,3 @@
-
 import { Metadata } from 'next';
 import { Navbar } from '@/components/layout/Navbar';
 import { getCarDetails, AiCarDetailsOutput } from '@/ai/flows/ai-car-details';
@@ -16,7 +15,8 @@ import {
   FileText,
   Layers,
   ArrowLeft,
-  Share2
+  Share2,
+  Calculator
 } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Image from 'next/image';

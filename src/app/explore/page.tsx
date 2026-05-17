@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState, Suspense } from "react";
@@ -6,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { Navbar } from "@/components/layout/Navbar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search, Loader2, ThumbsUp, ThumbsDown, BarChart3, Info, ExternalLink, ArrowRight } from "lucide-react";
+import { Search, Loader2, ThumbsUp, ThumbsDown, BarChart3, Info, ExternalLink, ArrowRight, TrendingUp } from "lucide-react";
 import { aiReviewConsensus, AiReviewConsensusOutput } from "@/ai/flows/ai-review-consensus-flow";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
