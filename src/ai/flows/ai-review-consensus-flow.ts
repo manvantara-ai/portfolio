@@ -36,8 +36,7 @@ Provide a brief overall summary, a list of pros, a list of cons, and an overall 
 
 Car Model: {{{carModel}}}
 
-Output your response strictly as JSON, adhering to the following schema:
-{{jsonSchema output.schema}}`,
+Output your response strictly as JSON.`,
 });
 
 const aiReviewConsensusFlow = ai.defineFlow(
