@@ -1,0 +1,46 @@
+
+{
+  "entities": {
+    "Review": {
+      "title": "Vehicle Review",
+      "description": "User-submitted technical review of a vehicle.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "The UID of the user who submitted the review." },
+        "userName": { "type": "string", "description": "Display name of the reviewer." },
+        "userPhoto": { "type": "string", "description": "Avatar URL of the reviewer." },
+        "carModel": { "type": "string", "description": "The exact make and model string." },
+        "techRating": { "type": "number", "description": "Rating for tech and UX (1-10)." },
+        "comfortRating": { "type": "number", "description": "Rating for comfort (1-10)." },
+        "driveRating": { "type": "number", "description": "Rating for driving dynamics (1-10)." },
+        "content": { "type": "string", "description": "The written review text." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Submission timestamp." }
+      },
+      "required": ["userId", "carModel", "content"]
+    },
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Stored information for authenticated users.",
+      "type": "object",
+      "properties": {
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "favoriteModels": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  },
+  "auth": {
+    "providers": ["google.com"]
+  },
+  "firestore": {
+    "reviews/{reviewId}": {
+      "schema": "#/entities/Review",
+      "description": "Collection of community car reviews."
+    },
+    "users/{userId}": {
+      "schema": "#/entities/UserProfile",
+      "description": "User account data."
+    }
+  }
+}

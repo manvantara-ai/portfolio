@@ -1,7 +1,8 @@
+
 "use client";
 
 import Link from "next/link";
-import { Gauge, Search, Layers, PenLine, DollarSign, Newspaper, Menu, LogOut, User } from "lucide-react";
+import { Gauge, Search, Layers, PenLine, DollarSign, Newspaper, Menu, LogOut, User, Calculator } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -31,6 +32,7 @@ export function Navbar() {
     { href: "/explore", label: "Explore", icon: Search },
     { href: "/price", label: "Price Predictor", icon: DollarSign },
     { href: "/compare", label: "Compare", icon: Layers },
+    { href: "/tools/emi", label: "EMI Calculator", icon: Calculator },
     { href: "/news", label: "News", icon: Newspaper },
     { href: "/submit", label: "Submit Review", icon: PenLine },
   ];

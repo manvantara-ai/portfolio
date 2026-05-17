@@ -22,6 +22,7 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
+import { CarReviews } from '@/components/cars/CarReviews';
 
 type Props = {
   params: Promise<{ model: string }>;
@@ -191,6 +192,11 @@ export default async function CarDetailPage({ params }: Props) {
               </TabsContent>
             </Tabs>
 
+            {/* User Reviews Section */}
+            <section className="pt-8">
+              <CarReviews carModel={decodedModel} />
+            </section>
+
             {/* Verdict Section */}
             <div className="p-10 rounded-3xl bg-white/5 border border-white/10">
               <h3 className="text-2xl font-headline font-bold mb-4 uppercase flex items-center gap-3">
@@ -210,12 +216,14 @@ export default async function CarDetailPage({ params }: Props) {
                 <CardTitle className="text-lg font-headline">ENTITY ACTIONS</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <Button className="w-full h-14 justify-between group" variant="secondary">
-                  <div className="flex items-center gap-3">
-                    <FileText className="w-5 h-5 text-primary" />
-                    <span className="font-bold">DOWNLOAD DATA SHEET</span>
-                  </div>
-                  <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                <Button asChild className="w-full h-14 justify-between group" variant="secondary">
+                  <Link href="/tools/emi">
+                    <div className="flex items-center gap-3">
+                      <Calculator className="w-5 h-5 text-primary" />
+                      <span className="font-bold">FINANCING OPTIONS</span>
+                    </div>
+                    <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                  </Link>
                 </Button>
                 <Button className="w-full h-14 justify-between group bg-primary/10 hover:bg-primary/20 border-primary/20" variant="outline">
                   <div className="flex items-center gap-3">
