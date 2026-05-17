@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState, Suspense } from "react";
@@ -5,11 +6,21 @@ import { useSearchParams } from "next/navigation";
 import { Navbar } from "@/components/layout/Navbar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search, Loader2, ThumbsUp, ThumbsDown, BarChart3, Info, ExternalLink } from "lucide-react";
+import { Search, Loader2, ThumbsUp, ThumbsDown, BarChart3, Info, ExternalLink, ArrowRight } from "lucide-react";
 import { aiReviewConsensus, AiReviewConsensusOutput } from "@/ai/flows/ai-review-consensus-flow";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
+import { Card, CardContent } from "@/components/ui/card";
+
+const TRENDING_MODELS = [
+  "2024 Porsche Taycan Turbo S",
+  "2024 Tesla Model S Plaid",
+  "2025 BMW M5",
+  "2024 Rivian R1S",
+  "2024 Lucid Air Sapphire",
+  "2024 Audi RS e-tron GT"
+];
 
 function ExploreContent() {
   const searchParams = useSearchParams();
@@ -28,6 +39,7 @@ function ExploreContent() {
   const handleSearch = async (model = carModel) => {
     if (!model) return;
     setLoading(true);
+    setCarModel(model);
     try {
       const data = await aiReviewConsensus({ carModel: model });
       setConsensus(data);
@@ -77,7 +89,37 @@ function ExploreContent() {
           </div>
         </header>
 
-        {consensus && (
+        {!consensus && !loading && (
+          <div className="max-w-4xl mx-auto animate-in fade-in duration-700">
+            <h2 className="text-sm font-bold uppercase tracking-widest text-muted-foreground mb-6 flex items-center gap-2">
+              <TrendingUp className="w-4 h-4" />
+              TRENDING ANALYSES
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {TRENDING_MODELS.map((model, i) => (
+                <Card 
+                  key={i} 
+                  className="glass-panel hover:border-primary/40 cursor-pointer group transition-all"
+                  onClick={() => handleSearch(model)}
+                >
+                  <CardContent className="p-6 flex items-center justify-between">
+                    <span className="font-bold group-hover:text-primary transition-colors">{model}</span>
+                    <ArrowRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-all translate-x-[-10px] group-hover:translate-x-0" />
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {loading && (
+          <div className="flex flex-col items-center justify-center py-24 gap-4">
+            <Loader2 className="w-12 h-12 animate-spin text-primary" />
+            <p className="text-muted-foreground font-mono animate-pulse">ANALYZING OWNER REPOSITORIES...</p>
+          </div>
+        )}
+
+        {consensus && !loading && (
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 animate-in zoom-in-95 duration-500">
             {/* Sentiment Summary Bento */}
             <div className="md:col-span-12 glass-panel p-10 rounded-3xl flex flex-col md:flex-row gap-12 items-center">

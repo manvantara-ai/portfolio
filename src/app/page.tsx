@@ -1,14 +1,16 @@
+
 "use client";
 
 import { useState } from "react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search, ChevronRight, Zap, TrendingUp, Gauge, Car, DollarSign, Newspaper } from "lucide-react";
+import { Search, ChevronRight, Zap, TrendingUp, Gauge, Car, DollarSign, Newspaper, ArrowUpRight } from "lucide-react";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { Card, CardContent } from "@/components/ui/card";
 
 export default function Home() {
   const router = useRouter();
@@ -23,6 +25,13 @@ export default function Home() {
     { label: "EV", icon: Zap, href: "/explore?type=EV" },
   ];
 
+  const featuredCars = [
+    { name: "2024 Porsche Taycan Turbo S", desc: "The pinnacle of electric performance and luxury.", image: PlaceHolderImages[0].imageUrl },
+    { name: "2024 Tesla Model S Plaid", desc: "Redefining acceleration and tech integration.", image: PlaceHolderImages[1].imageUrl },
+    { name: "2024 BMW M5 Competition", desc: "The executive athlete with a twin-turbo heartbeat.", image: PlaceHolderImages[2].imageUrl },
+    { name: "2024 Rivian R1S", desc: "Uncompromising electric adventure for the whole family.", image: PlaceHolderImages[3].imageUrl },
+  ];
+
   const handleSearch = (e?: React.FormEvent) => {
     e?.preventDefault();
     if (!searchQuery.trim()) return;
@@ -34,7 +43,7 @@ export default function Home() {
       <Navbar />
       
       {/* Hero Section */}
-      <section className="relative h-[70vh] flex items-center overflow-hidden">
+      <section className="relative h-[80vh] flex items-center overflow-hidden">
         {heroImage && (
           <Image
             src={heroImage.imageUrl}
@@ -75,19 +84,38 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Categories / Body Types */}
-      <section className="py-12 border-y border-white/5 bg-black/20">
+      {/* Featured Dossiers */}
+      <section className="py-24 bg-white/[0.02]">
         <div className="container mx-auto px-4">
-          <div className="flex flex-wrap justify-center gap-6 md:gap-12">
-            {categories.map((cat, i) => (
-              <Link key={i} href={cat.href} className="flex flex-col items-center gap-3 group">
-                <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center group-hover:bg-primary group-hover:text-primary-foreground transition-all group-hover:-translate-y-1">
-                  <cat.icon className="w-8 h-8" />
-                </div>
-                <span className="text-sm font-bold uppercase tracking-widest text-muted-foreground group-hover:text-white transition-colors">
-                  {cat.label}
-                </span>
+          <div className="flex justify-between items-end mb-12">
+            <div>
+              <h2 className="text-4xl font-headline font-bold mb-4">FEATURED INTELLIGENCE</h2>
+              <p className="text-muted-foreground">Deep technical dossiers on the world's most discussed vehicles.</p>
+            </div>
+            <Button asChild variant="ghost" className="text-primary hover:text-white group">
+              <Link href="/explore">
+                View All Analysis <ChevronRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </Link>
+            </Button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {featuredCars.map((car, i) => (
+              <Card key={i} className="glass-panel border-white/5 overflow-hidden group hover:border-primary/40 transition-all">
+                <div className="aspect-video relative overflow-hidden">
+                  <Image src={car.image} alt={car.name} fill className="object-cover group-hover:scale-105 transition-transform duration-500" />
+                  <div className="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition-colors" />
+                </div>
+                <CardContent className="p-6">
+                  <h3 className="text-lg font-bold mb-2 group-hover:text-primary transition-colors">{car.name}</h3>
+                  <p className="text-sm text-muted-foreground mb-4 line-clamp-2">{car.desc}</p>
+                  <Button asChild size="sm" variant="outline" className="w-full border-primary/20 hover:bg-primary/10 text-primary">
+                    <Link href={`/cars/${encodeURIComponent(car.name)}`}>
+                      Technical Dossier <ArrowUpRight className="ml-2 w-3 h-3" />
+                    </Link>
+                  </Button>
+                </CardContent>
+              </Card>
             ))}
           </div>
         </div>
