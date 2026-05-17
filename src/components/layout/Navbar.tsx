@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Gauge, Search, Layers, PenLine, Menu } from "lucide-react";
+import { Gauge, Search, Layers, PenLine, DollarSign, Newspaper, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -16,7 +16,9 @@ export function Navbar() {
   const navLinks = [
     { href: "/", label: "Home", icon: Gauge },
     { href: "/explore", label: "Explore", icon: Search },
+    { href: "/price", label: "Price Predictor", icon: DollarSign },
     { href: "/compare", label: "Compare", icon: Layers },
+    { href: "/news", label: "News", icon: Newspaper },
     { href: "/submit", label: "Submit Review", icon: PenLine },
   ];
 
@@ -33,24 +35,24 @@ export function Navbar() {
         </Link>
 
         {/* Desktop Nav */}
-        <div className="hidden md:flex items-center gap-8">
+        <div className="hidden xl:flex items-center gap-6">
           {navLinks.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors flex items-center gap-2"
+              className="text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors flex items-center gap-2"
             >
               <link.icon className="w-4 h-4" />
               {link.label}
             </Link>
           ))}
-          <Button variant="outline" className="border-primary/50 text-primary hover:bg-primary/10">
+          <Button variant="outline" className="border-primary/50 text-primary hover:bg-primary/10 h-9">
             Sign In
           </Button>
         </div>
 
         {/* Mobile Nav */}
-        <div className="md:hidden">
+        <div className="xl:hidden">
           <Sheet open={isOpen} onOpenChange={setIsOpen}>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon">

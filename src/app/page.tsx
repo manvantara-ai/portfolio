@@ -1,7 +1,7 @@
 import { Navbar } from "@/components/layout/Navbar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search, ChevronRight, Zap, Shield, Cpu, TrendingUp, Gauge } from "lucide-react";
+import { Search, ChevronRight, Zap, Shield, Cpu, TrendingUp, Gauge, Car, DollarSign, Newspaper } from "lucide-react";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import Image from "next/image";
 import Link from "next/link";
@@ -9,12 +9,20 @@ import Link from "next/link";
 export default function Home() {
   const heroImage = PlaceHolderImages.find(img => img.id === "hero-car");
 
+  const categories = [
+    { label: "SUV", icon: Car, href: "/explore?type=SUV" },
+    { label: "Sedan", icon: Car, href: "/explore?type=Sedan" },
+    { label: "Hatchback", icon: Car, href: "/explore?type=Hatchback" },
+    { label: "Luxury", icon: Car, href: "/explore?type=Luxury" },
+    { label: "EV", icon: Zap, href: "/explore?type=EV" },
+  ];
+
   return (
     <div className="flex flex-col min-h-screen">
       <Navbar />
       
       {/* Hero Section */}
-      <section className="relative h-[80vh] flex items-center overflow-hidden">
+      <section className="relative h-[70vh] flex items-center overflow-hidden">
         {heroImage && (
           <Image
             src={heroImage.imageUrl}
@@ -35,86 +43,90 @@ export default function Home() {
             </h1>
             <p className="text-xl text-muted-foreground mb-10 max-w-xl">
               Distilling thousands of automotive reviews into a single AI-powered truth. 
-              Precision analysis for every make, model, and year.
             </p>
             
             <div className="flex flex-col md:flex-row gap-4">
               <div className="relative flex-1">
                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground w-5 h-5" />
                 <Input 
-                  placeholder="Enter car make and model (e.g. Tesla Model 3 2024)..." 
+                  placeholder="Analyze any car (e.g. BMW M3 2024)..." 
                   className="pl-12 h-14 bg-white/5 border-white/10 text-lg focus:ring-primary"
                 />
               </div>
               <Button size="lg" className="h-14 px-8 bg-primary hover:bg-primary/90 text-primary-foreground text-lg">
-                Analyze Model
+                Start Analysis
               </Button>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Bento Stats Section */}
-      <section className="py-24 bg-background">
+      {/* Categories / Body Types (CarDekho Style) */}
+      <section className="py-12 border-y border-white/5 bg-black/20">
         <div className="container mx-auto px-4">
-          <div className="mb-16">
-            <h2 className="text-3xl font-headline font-bold mb-2">PRECISION INSIGHTS</h2>
-            <div className="w-20 h-1 bg-primary" />
+          <div className="flex flex-wrap justify-center gap-6 md:gap-12">
+            {categories.map((cat, i) => (
+              <Link key={i} href={cat.href} className="flex flex-col items-center gap-3 group">
+                <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center group-hover:bg-primary group-hover:text-primary-foreground transition-all group-hover:-translate-y-1">
+                  <cat.icon className="w-8 h-8" />
+                </div>
+                <span className="text-sm font-bold uppercase tracking-widest text-muted-foreground group-hover:text-white transition-colors">
+                  {cat.label}
+                </span>
+              </Link>
+            ))}
           </div>
+        </div>
+      </section>
 
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 auto-rows-[250px]">
-            {/* Feature 1: AI Consensus */}
-            <div className="md:col-span-8 glass-panel p-8 rounded-2xl flex flex-col justify-between group cursor-pointer hover:border-primary/40 transition-all">
+      {/* Main Feature Grid */}
+      <section className="py-24">
+        <div className="container mx-auto px-4">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+            {/* Price Predictor */}
+            <div className="md:col-span-4 glass-panel p-8 rounded-2xl flex flex-col justify-between hover:border-accent/40 transition-all group">
               <div>
-                <Cpu className="text-accent w-10 h-10 mb-4" />
-                <h3 className="text-2xl font-headline font-bold mb-2">AI Consensus Tool</h3>
-                <p className="text-muted-foreground max-w-lg">
-                  Leverage GenAI to scan thousands of user testimonials. Get structured pros, cons, and maintenance forecasts in seconds.
+                <DollarSign className="text-accent w-10 h-10 mb-4" />
+                <h3 className="text-2xl font-headline font-bold mb-2 uppercase">Price Predictor</h3>
+                <p className="text-muted-foreground text-sm">
+                  Estimate on-road prices or used car values using our AI valuation engine.
                 </p>
               </div>
-              <Link href="/explore" className="inline-flex items-center text-accent font-semibold hover:gap-2 transition-all">
-                Try Analyzer <ChevronRight className="w-4 h-4" />
+              <Link href="/price" className="mt-6 inline-flex items-center text-accent font-bold hover:gap-2 transition-all">
+                Check Value <ChevronRight className="w-4 h-4" />
               </Link>
             </div>
 
-            {/* Feature 2: Trending */}
-            <div className="md:col-span-4 bg-primary p-8 rounded-2xl flex flex-col justify-between cobalt-glow">
-              <TrendingUp className="text-primary-foreground w-10 h-10" />
-              <div>
-                <h3 className="text-2xl font-headline font-bold mb-2 text-primary-foreground">Trending Models</h3>
-                <p className="text-primary-foreground/80">
-                  Most analyzed vehicles this week.
+            {/* Comparison Tool */}
+            <div className="md:col-span-8 bg-primary p-10 rounded-2xl flex flex-col md:flex-row items-center gap-10 cobalt-glow relative overflow-hidden group">
+               <div className="flex-1 z-10">
+                <h3 className="text-4xl font-headline font-bold mb-4 text-primary-foreground">SIDE-BY-SIDE ANALYSIS</h3>
+                <p className="text-primary-foreground/80 mb-8 max-w-md leading-relaxed">
+                  Deep technical trade-offs and maintenance forecasts for any two vehicles.
                 </p>
+                <Button asChild variant="secondary" className="font-bold">
+                  <Link href="/compare">LAUNCH COMPARATOR</Link>
+                </Button>
+               </div>
+               <TrendingUp className="absolute -right-10 -bottom-10 w-64 h-64 text-white/10 rotate-12 group-hover:rotate-0 transition-transform duration-700" />
+            </div>
+
+            {/* Auto Intel (News) */}
+            <div className="md:col-span-12 glass-panel p-10 rounded-2xl flex items-center gap-10 hover:border-primary/40 transition-all">
+              <div className="hidden md:block w-48 h-32 relative rounded-xl overflow-hidden grayscale group-hover:grayscale-0 transition-all">
+                <Image src={PlaceHolderImages[2].imageUrl} alt="News" fill className="object-cover" />
               </div>
-            </div>
-
-            {/* Feature 3: Specs */}
-            <div className="md:col-span-4 glass-panel p-8 rounded-2xl flex flex-col justify-center items-center text-center gap-4">
-              <Zap className="text-accent w-12 h-12" />
-              <h3 className="text-xl font-headline font-bold">Dynamic Specs</h3>
-              <p className="text-sm text-muted-foreground">High-fidelity technical sheets for every enthusiast.</p>
-            </div>
-
-            {/* Feature 4: Comparisons */}
-            <div className="md:col-span-8 glass-panel p-8 rounded-2xl flex items-center gap-8 group cursor-pointer hover:border-accent/40 transition-all overflow-hidden relative">
               <div className="flex-1">
-                <h3 className="text-3xl font-headline font-bold mb-2">Side-by-Side Comparative AI</h3>
-                <p className="text-muted-foreground">
-                  Select two vehicles for deep technical trade-offs and specific component life-cycle forecasts.
-                </p>
-                <Link href="/compare" className="inline-flex mt-6 bg-accent text-accent-foreground px-6 py-2 rounded-full text-sm font-bold uppercase tracking-widest">
-                  Start Comparison
-                </Link>
+                <div className="flex items-center gap-2 mb-2">
+                  <Newspaper className="w-5 h-5 text-primary" />
+                  <span className="text-xs font-bold uppercase tracking-widest text-primary">Live Updates</span>
+                </div>
+                <h3 className="text-3xl font-headline font-bold mb-2">AUTOMOTIVE INTEL</h3>
+                <p className="text-muted-foreground">Stay ahead with AI-curated news on the latest launches and tech shifts.</p>
               </div>
-              <div className="hidden lg:block w-1/3 h-full relative">
-                 <Image 
-                    src={PlaceHolderImages[1].imageUrl} 
-                    alt="Compare" 
-                    fill 
-                    className="object-cover rounded-xl"
-                    data-ai-hint="car comparison"
-                 />
-              </div>
+              <Button asChild variant="outline" className="h-12 border-primary/20 text-primary">
+                <Link href="/news">READ FEED</Link>
+              </Button>
             </div>
           </div>
         </div>
@@ -122,7 +134,7 @@ export default function Home() {
 
       {/* Footer */}
       <footer className="mt-auto py-12 border-t border-white/5 bg-black">
-        <div className="container mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-8">
+        <div className="container mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-8 text-center md:text-left">
           <div className="flex items-center gap-2">
             <Gauge className="text-primary w-6 h-6" />
             <span className="font-headline text-xl font-bold tracking-tighter uppercase">
@@ -130,13 +142,13 @@ export default function Home() {
             </span>
           </div>
           <div className="flex gap-8 text-sm text-muted-foreground font-medium">
-            <Link href="#" className="hover:text-foreground transition-colors">Privacy</Link>
-            <Link href="#" className="hover:text-foreground transition-colors">Terms</Link>
-            <Link href="#" className="hover:text-foreground transition-colors">Support</Link>
-            <Link href="#" className="hover:text-foreground transition-colors">Contact</Link>
+            <Link href="/explore" className="hover:text-foreground">Explore</Link>
+            <Link href="/price" className="hover:text-foreground">Valuation</Link>
+            <Link href="/compare" className="hover:text-foreground">Compare</Link>
+            <Link href="/news" className="hover:text-foreground">News</Link>
           </div>
           <p className="text-xs text-muted-foreground">
-            © 2024 GearScribe AI. All technical data is synthetic or aggregated for demonstration purposes.
+            © 2024 GearScribe AI. All data is synthetic or aggregated.
           </p>
         </div>
       </footer>
