@@ -4,10 +4,11 @@ import { useState } from "react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search, Loader2, ThumbsUp, ThumbsDown, BarChart3, Info } from "lucide-react";
+import { Search, Loader2, ThumbsUp, ThumbsDown, BarChart3, Info, ExternalLink } from "lucide-react";
 import { aiReviewConsensus, AiReviewConsensusOutput } from "@/ai/flows/ai-review-consensus-flow";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
+import Link from "next/link";
 
 export default function ExplorePage() {
   const [carModel, setCarModel] = useState("");
@@ -72,7 +73,14 @@ export default function ExplorePage() {
             <div className="md:col-span-12 glass-panel p-10 rounded-3xl flex flex-col md:flex-row gap-12 items-center">
               <div className="text-center md:text-left flex-1">
                 <Badge variant="outline" className="mb-4 border-accent text-accent">AI CONSENSUS SYNTHESIS</Badge>
-                <h2 className="text-4xl font-headline font-bold mb-4">{carModel.toUpperCase()}</h2>
+                <div className="flex flex-col md:flex-row md:items-center gap-4 mb-4">
+                  <h2 className="text-4xl font-headline font-bold uppercase">{carModel}</h2>
+                  <Button asChild variant="outline" size="sm" className="w-fit border-primary/40 text-primary">
+                    <Link href={`/cars/${encodeURIComponent(carModel)}`}>
+                      VIEW FULL DETAILS <ExternalLink className="ml-2 w-4 h-4" />
+                    </Link>
+                  </Button>
+                </div>
                 <p className="text-xl text-muted-foreground leading-relaxed">
                   {consensus.summary}
                 </p>
