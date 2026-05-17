@@ -1,0 +1,136 @@
+"use client";
+
+import { useState } from "react";
+import { Navbar } from "@/components/layout/Navbar";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Search, Loader2, ThumbsUp, ThumbsDown, BarChart3, Info } from "lucide-react";
+import { aiReviewConsensus, AiReviewConsensusOutput } from "@/ai/flows/ai-review-consensus-flow";
+import { Progress } from "@/components/ui/progress";
+import { Badge } from "@/components/ui/badge";
+
+export default function ExplorePage() {
+  const [carModel, setCarModel] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [consensus, setConsensus] = useState<AiReviewConsensusOutput | null>(null);
+
+  const handleSearch = async () => {
+    if (!carModel) return;
+    setLoading(true);
+    try {
+      const data = await aiReviewConsensus({ carModel });
+      setConsensus(data);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const getSentimentLabel = (score: number) => {
+    if (score > 0.6) return { label: "EXCEPTIONAL", color: "text-accent" };
+    if (score > 0.2) return { label: "POSITIVE", color: "text-primary" };
+    if (score > -0.2) return { label: "NEUTRAL", color: "text-muted-foreground" };
+    return { label: "NEGATIVE", color: "text-destructive" };
+  };
+
+  return (
+    <div className="flex flex-col min-h-screen">
+      <Navbar />
+      
+      <main className="container mx-auto px-4 py-12 flex-1">
+        <header className="text-center mb-16">
+          <h1 className="text-5xl font-headline font-bold mb-6">INTELLIGENT AGGREGATOR</h1>
+          <p className="text-muted-foreground text-xl max-w-2xl mx-auto">
+            Our AI engine scans thousands of owner logs and reviews to find the ground truth for any vehicle.
+          </p>
+          
+          <div className="max-w-3xl mx-auto mt-12 flex gap-3">
+            <div className="relative flex-1">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground w-5 h-5" />
+              <Input 
+                value={carModel}
+                onChange={(e) => setCarModel(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+                placeholder="Search any vehicle (e.g. BMW M3 Competition 2024)..." 
+                className="h-16 pl-12 bg-white/5 border-white/10 text-lg rounded-xl"
+              />
+            </div>
+            <Button 
+              onClick={handleSearch} 
+              disabled={loading || !carModel}
+              className="h-16 px-10 bg-primary hover:bg-primary/90 text-primary-foreground font-bold"
+            >
+              {loading ? <Loader2 className="animate-spin" /> : "AGGREGATE"}
+            </Button>
+          </div>
+        </header>
+
+        {consensus && (
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 animate-in zoom-in-95 duration-500">
+            {/* Sentiment Summary Bento */}
+            <div className="md:col-span-12 glass-panel p-10 rounded-3xl flex flex-col md:flex-row gap-12 items-center">
+              <div className="text-center md:text-left flex-1">
+                <Badge variant="outline" className="mb-4 border-accent text-accent">AI CONSENSUS SYNTHESIS</Badge>
+                <h2 className="text-4xl font-headline font-bold mb-4">{carModel.toUpperCase()}</h2>
+                <p className="text-xl text-muted-foreground leading-relaxed">
+                  {consensus.summary}
+                </p>
+              </div>
+              
+              <div className="w-full md:w-64 glass-panel p-6 rounded-2xl flex flex-col items-center justify-center border-white/5">
+                <BarChart3 className="w-8 h-8 text-accent mb-4" />
+                <div className={`text-3xl font-headline font-bold mb-2 ${getSentimentLabel(consensus.sentimentScore).color}`}>
+                  {getSentimentLabel(consensus.sentimentScore).label}
+                </div>
+                <div className="text-sm text-muted-foreground font-mono mb-4">
+                  SCORE: {consensus.sentimentScore.toFixed(2)}
+                </div>
+                <Progress value={(consensus.sentimentScore + 1) * 50} className="h-2 w-full bg-white/5" />
+              </div>
+            </div>
+
+            {/* Pros/Cons Bento */}
+            <div className="md:col-span-6 glass-panel p-8 rounded-3xl border-accent/20">
+              <div className="flex items-center gap-3 mb-8">
+                <div className="p-2 bg-accent/20 rounded-lg"><ThumbsUp className="text-accent w-6 h-6" /></div>
+                <h3 className="text-2xl font-headline font-bold">KEY ADVANTAGES</h3>
+              </div>
+              <ul className="space-y-4">
+                {consensus.pros.map((pro, i) => (
+                  <li key={i} className="flex gap-3 text-lg">
+                    <span className="text-accent font-bold">•</span>
+                    <span className="text-muted-foreground">{pro}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="md:col-span-6 glass-panel p-8 rounded-3xl border-destructive/20">
+              <div className="flex items-center gap-3 mb-8">
+                <div className="p-2 bg-destructive/20 rounded-lg"><ThumbsDown className="text-destructive w-6 h-6" /></div>
+                <h3 className="text-2xl font-headline font-bold">KNOWN DEFICITS</h3>
+              </div>
+              <ul className="space-y-4">
+                {consensus.cons.map((con, i) => (
+                  <li key={i} className="flex gap-3 text-lg">
+                    <span className="text-destructive font-bold">•</span>
+                    <span className="text-muted-foreground">{con}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Data Source Info */}
+            <div className="md:col-span-12 flex justify-center py-8">
+              <div className="flex items-center gap-2 text-muted-foreground text-sm">
+                <Info className="w-4 h-4" />
+                Analysis based on simulated aggregation of ~12,400 user data points.
+              </div>
+            </div>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
