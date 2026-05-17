@@ -1,6 +1,5 @@
-'use client';
 
-import { useEffect, useState, use } from 'react';
+import { Metadata } from 'next';
 import { Navbar } from '@/components/layout/Navbar';
 import { getCarDetails, AiCarDetailsOutput } from '@/ai/flows/ai-car-details';
 import { Badge } from '@/components/ui/badge';
@@ -12,82 +11,142 @@ import {
   Cpu, 
   Settings, 
   ChevronRight, 
-  Loader2, 
   CheckCircle2, 
   AlertCircle,
   FileText,
-  Layers
+  Layers,
+  ArrowLeft,
+  Share2
 } from 'lucide-react';
-import { Separator } from '@/components/ui/separator';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
+import Image from 'next/image';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
 
-export default function CarDetailPage({ params }: { params: Promise<{ model: string }> }) {
-  const { model } = use(params);
+type Props = {
+  params: Promise<{ model: string }>;
+};
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { model } = await params;
   const decodedModel = decodeURIComponent(model);
-  const [details, setDetails] = useState<AiCarDetailsOutput | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    getCarDetails({ carModel: decodedModel })
-      .then(setDetails)
-      .finally(() => setLoading(false));
-  }, [decodedModel]);
-
-  if (loading) {
-    return (
-      <div className="flex flex-col min-h-screen">
-        <Navbar />
-        <div className="flex-1 flex flex-col items-center justify-center gap-4">
-          <Loader2 className="w-12 h-12 animate-spin text-primary" />
-          <p className="font-mono text-muted-foreground animate-pulse">EXTRACTING TECHNICAL DATA...</p>
-        </div>
-      </div>
-    );
+  try {
+    const details = await getCarDetails({ carModel: decodedModel });
+    return {
+      title: details.seo.metaTitle,
+      description: details.seo.metaDescription,
+      keywords: details.seo.keywords.join(', '),
+      openGraph: {
+        title: details.seo.metaTitle,
+        description: details.seo.metaDescription,
+        type: 'website',
+      },
+    };
+  } catch (error) {
+    return {
+      title: `${decodedModel} Technical Specifications | GearScribe`,
+    };
   }
+}
 
-  if (!details) return null;
+export default async function CarDetailPage({ params }: Props) {
+  const { model } = await params;
+  const decodedModel = decodeURIComponent(model);
+  const details = await getCarDetails({ carModel: decodedModel });
+  const heroImage = PlaceHolderImages.find(img => img.id === 'car-action') || PlaceHolderImages[0];
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    'name': details.modelName,
+    'description': details.description,
+    'brand': {
+      '@type': 'Brand',
+      'name': details.modelName.split(' ')[0],
+    },
+    'offers': {
+      '@type': 'AggregateOffer',
+      'priceCurrency': 'USD',
+      'offerCount': details.variants.length.toString(),
+    }
+  };
 
   return (
     <div className="flex flex-col min-h-screen">
       <Navbar />
       
-      <main className="container mx-auto px-4 py-12 flex-1">
-        {/* Header Section */}
-        <header className="mb-12">
-          <Badge variant="outline" className="mb-4 border-primary text-primary">TECHNICAL DOSSIER</Badge>
-          <h1 className="text-5xl md:text-7xl font-headline font-bold mb-4 uppercase">{details.modelName}</h1>
-          <p className="text-2xl text-accent font-medium mb-6 italic">{details.tagline}</p>
-          <p className="text-muted-foreground text-lg max-w-3xl leading-relaxed">
-            {details.description}
-          </p>
-        </header>
+      {/* Structured Data for SEO */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          {/* Main Specs Column */}
-          <div className="lg:col-span-8 space-y-8">
+      {/* Hero Section */}
+      <section className="relative h-[60vh] md:h-[70vh] w-full overflow-hidden">
+        <Image 
+          src={heroImage.imageUrl} 
+          alt={details.modelName} 
+          fill 
+          className="object-cover opacity-60" 
+          priority
+          data-ai-hint={heroImage.imageHint}
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent" />
+        
+        <div className="container mx-auto px-4 absolute bottom-12 left-0 right-0 z-10">
+          <Link href="/explore" className="inline-flex items-center gap-2 text-primary hover:text-white transition-colors mb-8 font-bold text-sm uppercase tracking-widest">
+            <ArrowLeft className="w-4 h-4" /> Back to Intelligence
+          </Link>
+          <div className="max-w-4xl">
+            <Badge variant="outline" className="mb-4 border-primary text-primary bg-primary/10 px-4 py-1">REAL-TIME TELEMETRY</Badge>
+            <h1 className="text-5xl md:text-8xl font-headline font-bold mb-4 uppercase tracking-tighter accent-glow">{details.modelName}</h1>
+            <p className="text-xl md:text-3xl text-accent font-medium mb-6 italic max-w-2xl leading-tight">{details.tagline}</p>
+          </div>
+        </div>
+      </section>
+      
+      <main className="container mx-auto px-4 py-16 flex-1">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+          {/* Main Content */}
+          <div className="lg:col-span-8 space-y-12">
+            
+            {/* SEO Description */}
+            <section className="prose prose-invert max-w-none">
+              <h2 className="text-3xl font-headline font-bold mb-6 flex items-center gap-3">
+                <span className="w-1.5 h-8 bg-primary rounded-full" />
+                EXECUTIVE OVERVIEW
+              </h2>
+              <div className="text-muted-foreground text-lg leading-relaxed space-y-4">
+                {details.description.split('\n').map((para, i) => (
+                  <p key={i}>{para}</p>
+                ))}
+              </div>
+            </section>
+
             <Tabs defaultValue="specs" className="w-full">
-              <TabsList className="bg-white/5 border border-white/10 p-1 h-12">
-                <TabsTrigger value="specs" className="px-8 font-bold">SPECIFICATIONS</TabsTrigger>
-                <TabsTrigger value="features" className="px-8 font-bold">FEATURES</TabsTrigger>
-                <TabsTrigger value="variants" className="px-8 font-bold">VARIANTS</TabsTrigger>
+              <TabsList className="bg-white/5 border border-white/10 p-1 h-14 w-full justify-start overflow-x-auto">
+                <TabsTrigger value="specs" className="px-8 font-bold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">SPECIFICATIONS</TabsTrigger>
+                <TabsTrigger value="features" className="px-8 font-bold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">CORE FEATURES</TabsTrigger>
+                <TabsTrigger value="variants" className="px-8 font-bold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">MARKET VARIANTS</TabsTrigger>
               </TabsList>
 
-              <TabsContent value="specs" className="mt-8">
+              <TabsContent value="specs" className="mt-8 animate-in fade-in duration-500">
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   {[
                     { label: 'Engine/Motor', value: details.specs.engine, icon: Cpu },
-                    { label: 'Power', value: details.specs.power, icon: Zap },
-                    { label: 'Torque', value: details.specs.torque, icon: Settings },
-                    { label: '0-60 mph', value: details.specs.acceleration, icon: Gauge },
+                    { label: 'Max Power', value: details.specs.power, icon: Zap },
+                    { label: 'Peak Torque', value: details.specs.torque, icon: Settings },
+                    { label: '0-60 MPH', value: details.specs.acceleration, icon: Gauge },
                     { label: 'Top Speed', value: details.specs.topSpeed, icon: Gauge },
-                    { label: 'Fuel/Energy', value: details.specs.fuelType, icon: Zap },
+                    { label: 'Energy Type', value: details.specs.fuelType, icon: Zap },
                     { label: 'Transmission', value: details.specs.transmission, icon: Layers },
-                    { label: 'Drivetrain', value: details.specs.driveType, icon: Settings },
+                    { label: 'Efficiency', value: details.specs.efficiency, icon: Settings },
                   ].map((spec, i) => (
-                    <Card key={i} className="glass-panel border-white/5">
+                    <Card key={i} className="glass-panel border-white/5 hover:border-primary/20 transition-all">
                       <CardContent className="p-6">
                         <spec.icon className="w-5 h-5 text-primary mb-3" />
                         <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">{spec.label}</div>
-                        <div className="text-sm font-semibold text-foreground truncate">{spec.value}</div>
+                        <div className="text-sm font-bold text-foreground truncate">{spec.value}</div>
                       </CardContent>
                     </Card>
                   ))}
@@ -95,19 +154,19 @@ export default function CarDetailPage({ params }: { params: Promise<{ model: str
               </TabsContent>
 
               <TabsContent value="features" className="mt-8">
-                <Card className="glass-panel">
+                <Card className="glass-panel border-white/5">
                   <CardHeader>
                     <CardTitle className="text-xl font-headline flex items-center gap-2">
                       <CheckCircle2 className="text-primary w-5 h-5" />
-                      KEY EQUIPMENT
+                      STANDARD EQUIPMENT
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <ul className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <ul className="grid grid-cols-1 md:grid-cols-2 gap-y-4 gap-x-8">
                       {details.keyFeatures.map((feature, i) => (
-                        <li key={i} className="flex items-center gap-3 text-muted-foreground">
+                        <li key={i} className="flex items-center gap-3 text-muted-foreground border-b border-white/5 pb-2">
                           <ChevronRight className="w-4 h-4 text-primary" />
-                          {feature}
+                          <span className="font-medium">{feature}</span>
                         </li>
                       ))}
                     </ul>
@@ -118,13 +177,13 @@ export default function CarDetailPage({ params }: { params: Promise<{ model: str
               <TabsContent value="variants" className="mt-8">
                 <div className="space-y-4">
                   {details.variants.map((variant, i) => (
-                    <Card key={i} className="glass-panel hover:border-primary/30 transition-all">
-                      <CardContent className="p-6 flex justify-between items-center">
+                    <Card key={i} className="glass-panel hover:border-primary/30 transition-all group">
+                      <CardContent className="p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                         <div>
-                          <div className="text-xl font-bold">{variant.name}</div>
+                          <div className="text-2xl font-bold group-hover:text-primary transition-colors">{variant.name}</div>
                           <div className="text-sm text-muted-foreground">{variant.highlights}</div>
                         </div>
-                        <div className="text-2xl font-headline font-bold text-accent">{variant.price}</div>
+                        <div className="text-3xl font-headline font-bold text-accent whitespace-nowrap">{variant.price}</div>
                       </CardContent>
                     </Card>
                   ))}
@@ -133,71 +192,57 @@ export default function CarDetailPage({ params }: { params: Promise<{ model: str
             </Tabs>
 
             {/* Verdict Section */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <Card className="glass-panel border-accent/20 bg-accent/5">
-                <CardHeader>
-                  <CardTitle className="text-lg font-headline flex items-center gap-2">
-                    <CheckCircle2 className="w-5 h-5 text-accent" />
-                    THE HIGHLIGHTS
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <ul className="space-y-2">
-                    {details.pros.map((pro, i) => (
-                      <li key={i} className="text-sm text-muted-foreground">• {pro}</li>
-                    ))}
-                  </ul>
-                </CardContent>
-              </Card>
-
-              <Card className="glass-panel border-destructive/20 bg-destructive/5">
-                <CardHeader>
-                  <CardTitle className="text-lg font-headline flex items-center gap-2">
-                    <AlertCircle className="w-5 h-5 text-destructive" />
-                    CONSIDERATIONS
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <ul className="space-y-2">
-                    {details.cons.map((con, i) => (
-                      <li key={i} className="text-sm text-muted-foreground">• {con}</li>
-                    ))}
-                  </ul>
-                </CardContent>
-              </Card>
+            <div className="p-10 rounded-3xl bg-white/5 border border-white/10">
+              <h3 className="text-2xl font-headline font-bold mb-4 uppercase flex items-center gap-3">
+                <FileText className="w-6 h-6 text-primary" />
+                THE GEARSCRIBE VERDICT
+              </h3>
+              <p className="text-xl text-muted-foreground italic leading-relaxed">
+                "{details.verdict}"
+              </p>
             </div>
           </div>
 
           {/* Sidebar / Actions */}
-          <div className="lg:col-span-4 space-y-6">
-            <Card className="glass-panel border-primary/20">
+          <div className="lg:col-span-4 space-y-8">
+            <Card className="glass-panel border-primary/20 sticky top-24">
               <CardHeader>
-                <CardTitle className="text-lg font-headline">QUICK ACTIONS</CardTitle>
+                <CardTitle className="text-lg font-headline">ENTITY ACTIONS</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <button className="w-full flex items-center justify-between p-4 rounded-xl bg-white/5 hover:bg-white/10 transition-all border border-white/5">
+                <Button className="w-full h-14 justify-between group" variant="secondary">
                   <div className="flex items-center gap-3">
                     <FileText className="w-5 h-5 text-primary" />
-                    <span className="font-bold">DOWNLOAD BROCHURE</span>
+                    <span className="font-bold">DOWNLOAD DATA SHEET</span>
                   </div>
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-                <button className="w-full flex items-center justify-between p-4 rounded-xl bg-white/5 hover:bg-white/10 transition-all border border-white/5">
+                  <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                </Button>
+                <Button className="w-full h-14 justify-between group bg-primary/10 hover:bg-primary/20 border-primary/20" variant="outline">
                   <div className="flex items-center gap-3">
                     <Zap className="w-5 h-5 text-accent" />
-                    <span className="font-bold">BOOK TEST DRIVE</span>
+                    <span className="font-bold">INQUIRE AVAILABILITY</span>
                   </div>
-                  <ChevronRight className="w-4 h-4" />
-                </button>
+                  <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                </Button>
+                <Button className="w-full h-14 justify-between group" variant="ghost">
+                  <div className="flex items-center gap-3">
+                    <Share2 className="w-5 h-5 text-muted-foreground" />
+                    <span className="font-bold">SHARE DOSSIER</span>
+                  </div>
+                </Button>
               </CardContent>
+              <div className="p-6 pt-0">
+                <div className="p-6 rounded-2xl bg-accent/5 border border-accent/20">
+                  <h4 className="font-bold text-accent mb-2 text-sm uppercase tracking-widest flex items-center gap-2">
+                    <AlertCircle className="w-4 h-4" />
+                    MARKET SENTIMENT
+                  </h4>
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                    Automotive aggregation indicates a <span className="text-white font-bold">Strong Buy</span> status for the {details.modelName}. Resale stability index remains 15% above category average.
+                  </p>
+                </div>
+              </div>
             </Card>
-
-            <div className="p-8 rounded-2xl bg-primary/10 border border-primary/20">
-              <h4 className="font-bold mb-2">AI ADVISOR NOTE</h4>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                The {details.modelName} represents a significant {details.specs.fuelType.toLowerCase() === 'electric' ? 'shift in electrification' : 'evolution in performance'}. Based on current market trends, this vehicle holds a high reliability forecast compared to its immediate peers.
-              </p>
-            </div>
           </div>
         </div>
       </main>

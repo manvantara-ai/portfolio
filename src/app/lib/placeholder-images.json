@@ -1,0 +1,41 @@
+
+{
+  "placeholderImages": [
+    {
+      "id": "hero-car",
+      "description": "Luxury electric supercar in a dark futuristic studio",
+      "imageUrl": "https://picsum.photos/seed/gear-hero/1200/600",
+      "imageHint": "supercar futuristic"
+    },
+    {
+      "id": "suv-profile",
+      "description": "Modern electric SUV profile in urban night setting",
+      "imageUrl": "https://picsum.photos/seed/gear-suv/800/600",
+      "imageHint": "electric SUV"
+    },
+    {
+      "id": "interior-tech",
+      "description": "High-tech car cockpit with large digital displays",
+      "imageUrl": "https://picsum.photos/seed/gear-interior/800/600",
+      "imageHint": "car cockpit"
+    },
+    {
+      "id": "engine-detail",
+      "description": "Precision engineered electric motor assembly",
+      "imageUrl": "https://picsum.photos/seed/gear-engine/800/600",
+      "imageHint": "electric motor"
+    },
+    {
+      "id": "car-action",
+      "description": "Performance vehicle driving on a scenic mountain road",
+      "imageUrl": "https://picsum.photos/seed/gear-action/1200/600",
+      "imageHint": "performance car"
+    },
+    {
+      "id": "car-detail-wheel",
+      "description": "Close up of a luxury car alloy wheel",
+      "imageUrl": "https://picsum.photos/seed/gear-wheel/800/800",
+      "imageHint": "car wheel"
+    }
+  ]
+}
