@@ -1,8 +1,7 @@
-
 "use client";
 
 import Link from "next/link";
-import { Terminal, Search, Video, Sparkles, BookOpen, Menu, LogOut, User, Code2, Layout } from "lucide-react";
+import { Sparkles, Terminal, Code2, Layout, User, LogOut, Menu, Rocket } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -28,10 +27,9 @@ export function Navbar() {
   const { user } = useUser();
 
   const navLinks = [
-    { href: "/", label: "Home", icon: Terminal },
-    { href: "/workspaces", label: "Workspaces", icon: Layout },
-    { href: "/ai-composer", label: "Composer", icon: Sparkles },
-    { href: "/playground", label: "Sandbox", icon: Code2 },
+    { href: "/studio", label: "Studio IDE", icon: Code2 },
+    { href: "/templates", label: "Templates", icon: Layout },
+    { href: "/docs", label: "Documentation", icon: Terminal },
   ];
 
   const handleSignIn = async () => {
@@ -56,11 +54,11 @@ export function Navbar() {
     <nav className="sticky top-0 z-50 w-full border-b border-white/5 bg-[#0a0a0a]/80 backdrop-blur-xl">
       <div className="container mx-auto px-4 h-16 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2 group">
-          <div className="w-8 h-8 rounded bg-primary flex items-center justify-center transition-transform group-hover:scale-110">
-            <Terminal className="text-primary-foreground w-5 h-5" />
+          <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center transition-transform group-hover:scale-110 shadow-[0_0_20px_rgba(59,130,246,0.5)]">
+            <Rocket className="text-primary-foreground w-5 h-5" />
           </div>
-          <span className="font-headline text-xl font-bold tracking-tighter text-white">
-            DEV<span className="text-primary italic">STREAM</span>
+          <span className="font-headline text-xl font-bold tracking-tighter text-white uppercase">
+            FIREBASE<span className="text-primary italic">STUDIO</span>
           </span>
         </Link>
 
@@ -100,11 +98,11 @@ export function Navbar() {
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator className="bg-white/5" />
                 <DropdownMenuItem asChild className="focus:bg-white/5 focus:text-white">
-                  <Link href="/settings">Workspace Settings</Link>
+                  <Link href="/settings">Studio Preferences</Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={handleSignOut} className="text-destructive focus:bg-destructive/10 focus:text-destructive">
                   <LogOut className="mr-2 h-4 w-4" />
-                  <span>Exit Workspace</span>
+                  <span>Exit Session</span>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -112,9 +110,9 @@ export function Navbar() {
             <Button 
               onClick={handleSignIn}
               variant="default" 
-              className="bg-primary text-primary-foreground font-bold h-9 px-6 rounded-lg text-xs uppercase tracking-widest"
+              className="bg-primary text-primary-foreground font-bold h-9 px-6 rounded-lg text-xs uppercase tracking-widest shadow-lg"
             >
-              Initialize Session
+              Start Session
             </Button>
           )}
         </div>
@@ -142,11 +140,11 @@ export function Navbar() {
                 ))}
                 
                 {user ? (
-                  <Button onClick={handleSignOut} variant="destructive" className="mt-4">
+                  <Button onClick={handleSignOut} variant="destructive" className="mt-4 w-full">
                     End Session
                   </Button>
                 ) : (
-                  <Button onClick={handleSignIn} className="mt-4 bg-primary text-primary-foreground">
+                  <Button onClick={handleSignIn} className="mt-4 bg-primary text-primary-foreground w-full">
                     Start Session
                   </Button>
                 )}

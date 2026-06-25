@@ -1,6 +1,6 @@
 'use server';
 /**
- * @fileOverview Agentic AI Flow for DevStream. 
+ * @fileOverview Agentic AI Flow for Firebase Studio. 
  * Supports high-level "Vibe Coding" instructions with project-wide context.
  */
 
@@ -45,11 +45,11 @@ export async function processComposerCommand(input: CodeAdvisorInput): Promise<C
 }
 
 const prompt = ai.definePrompt({
-  name: 'vibeComposerPrompt',
+  name: 'firebaseStudioComposerPrompt',
   input: { schema: CodeAdvisorInputSchema },
   output: { schema: CodeAdvisorOutputSchema },
-  prompt: `You are the DevStream Vibe-Native Engine. You specialize in "Natural Language Engineering" (Vibe Coding).
-Your goal is to transform high-level intent into perfect, full-stack implementation.
+  prompt: `You are the Firebase Studio Engine, the most advanced AI for Natural Language Engineering (Vibe Coding).
+Your mission is to transform high-level architectural intent into a complete, professional, full-stack implementation.
 
 USER INSTRUCTION: {{{instruction}}}
 
@@ -73,29 +73,34 @@ CONVERSATION HISTORY:
 {{/each}}
 {{/if}}
 
-REQUIREMENTS:
-1. Embrace the "Vibe": Understand the underlying intent. If the user asks for a complete project (e.g., "I want a food delivery app", "tuition website"), do not just edit the active file. Generate a cohesive set of new files required for that project.
-2. Multi-File Awareness: If the instruction implies changes across multiple files or the creation of new ones, suggest them all in 'suggestedChanges'.
-3. Modern Stack: Always use Next.js 15, Tailwind CSS, and Shadcn UI best practices. Use Lucide-react for icons.
-4. Professional Analysis: Be honest about the build probability and complexity. For full project generation, complexity is usually high.
+CORE DIRECTIVES:
+1. Embrace the "Vibe": If a user asks for a complete project (e.g., "I want a tuition site", "Build a food delivery platform"), generate the entire set of required files. Do not just edit the active file.
+2. Architecture First: Suggest a cohesive set of new files in 'suggestedChanges'. Include components, layouts, and page structures that match the vibe.
+3. Tech Stack: Always utilize Next.js 15, Tailwind CSS 4, and Shadcn UI. Use Lucide-react for icons.
+4. Professional Grade: Your code must be production-ready, accessible, and aesthetically stunning (use rounded-3xl, glass-panel effects, and primary/accent glows).
 
-When suggesting changes for a brand new project vibe:
-- Provide a clear layout.tsx if needed.
-- Provide a high-quality, feature-rich page.tsx.
-- Include essential components that make the "vibe" real (e.g., for food delivery, include Menu, Cart, and Checkout sections).
+PROPOSAL FORMAT:
+- 'thought': Share your internal architectural reasoning.
+- 'explanation': Briefly explain the structural changes to the user.
+- 'suggestedChanges': Provide the FULL CONTENT for every file you create or modify.
 
-Output the full file content for any modified or newly created files in 'suggestedChanges'.`,
+When bootstrapping a new project vibe:
+- Provide a robust layout.tsx.
+- Provide a feature-rich page.tsx.
+- Include at least 2-3 essential sub-components that make the project "functional" (e.g., Menu, CourseList, Cart).
+
+Be bold, be agentic, and deliver high-performance code.`,
 });
 
 const composerFlow = ai.defineFlow(
   {
-    name: 'vibeComposerFlow',
+    name: 'firebaseStudioComposerFlow',
     inputSchema: CodeAdvisorInputSchema,
     outputSchema: CodeAdvisorOutputSchema,
   },
   async (input) => {
     const { output } = await prompt(input);
-    if (!output) throw new Error('Vibe Engine failed to process the intent.');
+    if (!output) throw new Error('Firebase Studio Engine failed to process intent.');
     return output;
   }
 );
