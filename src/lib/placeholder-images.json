@@ -1,28 +1,40 @@
 {
   "placeholderImages": [
     {
+      "id": "coding-hero",
+      "description": "A dark cinematic shot of a coding environment with neon accents",
+      "imageUrl": "https://picsum.photos/seed/dev-hero/1200/600",
+      "imageHint": "coding environment"
+    },
+    {
+      "id": "template-saas",
+      "description": "SaaS Dashboard UI with complex data visualizations",
+      "imageUrl": "https://picsum.photos/seed/tpl-saas/800/450",
+      "imageHint": "dashboard ui"
+    },
+    {
+      "id": "template-ai",
+      "description": "AI Chat interface with glassmorphism effects",
+      "imageUrl": "https://picsum.photos/seed/tpl-ai/800/450",
+      "imageHint": "ai chat"
+    },
+    {
+      "id": "template-ecommerce",
+      "description": "Modern e-commerce storefront with high-end product display",
+      "imageUrl": "https://picsum.photos/seed/tpl-shop/800/450",
+      "imageHint": "ecommerce store"
+    },
+    {
+      "id": "template-portfolio",
+      "description": "Minimalist developer portfolio with 3D elements",
+      "imageUrl": "https://picsum.photos/seed/tpl-port/800/450",
+      "imageHint": "developer portfolio"
+    },
+    {
       "id": "hero-car",
       "description": "Luxury electric supercar in a dark futuristic studio",
       "imageUrl": "https://picsum.photos/seed/gear-hero/1200/600",
       "imageHint": "supercar futuristic"
-    },
-    {
-      "id": "suv-profile",
-      "description": "Modern electric SUV profile in urban night setting",
-      "imageUrl": "https://picsum.photos/seed/gear-suv/800/600",
-      "imageHint": "electric SUV"
-    },
-    {
-      "id": "interior-tech",
-      "description": "High-tech car cockpit with large digital displays",
-      "imageUrl": "https://picsum.photos/seed/gear-interior/800/600",
-      "imageHint": "car cockpit"
-    },
-    {
-      "id": "engine-detail",
-      "description": "Precision engineered electric motor assembly",
-      "imageUrl": "https://picsum.photos/seed/gear-engine/800/600",
-      "imageHint": "electric motor"
     }
   ]
 }
