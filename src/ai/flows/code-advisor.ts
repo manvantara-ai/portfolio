@@ -1,29 +1,41 @@
-
 'use server';
 /**
- * @fileOverview AI flow for the DevStream Composer, providing IDE-like code generation, 
- * refactoring, and deep technical explanations.
+ * @fileOverview Agentic AI Flow for DevStream. 
+ * Supports high-level "Vibe Coding" instructions with project-wide context.
  */
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
 const CodeAdvisorInputSchema = z.object({
-  code: z.string().describe('The current code in the editor.'),
-  instruction: z.string().describe('The user instruction for the AI (e.g., "Refactor this to use hooks").'),
-  context: z.string().optional().describe('Context from the video tutorial or project state.'),
-  language: z.string().optional().default('typescript'),
+  instruction: z.string().describe('The natural language instruction from the user.'),
+  activeFile: z.object({
+    path: z.string(),
+    content: z.string(),
+  }).describe('The file currently being edited.'),
+  projectContext: z.array(z.object({
+    path: z.string(),
+    content: z.string(),
+  })).optional().describe('Other relevant files in the workspace for context.'),
+  chatHistory: z.array(z.object({
+    role: z.enum(['user', 'model']),
+    content: z.string(),
+  })).optional(),
 });
 export type CodeAdvisorInput = z.infer<typeof CodeAdvisorInputSchema>;
 
 const CodeAdvisorOutputSchema = z.object({
-  explanation: z.string().describe('A brief explanation of the changes or the code.'),
-  suggestedCode: z.string().describe('The full updated code block.'),
-  diffSummary: z.string().describe('A short summary of what was changed.'),
+  thought: z.string().describe('The AI internal reasoning about the "vibe" and technical requirements.'),
+  explanation: z.string().describe('Clear, concise explanation for the user.'),
+  suggestedChanges: z.array(z.object({
+    path: z.string(),
+    content: z.string(),
+    diffSummary: z.string(),
+  })).describe('The actual code changes to be applied.'),
   analysis: z.object({
-    performance: z.string(),
-    security: z.string(),
-    complexity: z.string(),
+    performanceImpact: z.enum(['low', 'medium', 'high']),
+    securityStatus: z.string(),
+    buildProbability: z.number().min(0).max(100),
   }),
 });
 export type CodeAdvisorOutput = z.infer<typeof CodeAdvisorOutputSchema>;
@@ -33,36 +45,52 @@ export async function processComposerCommand(input: CodeAdvisorInput): Promise<C
 }
 
 const prompt = ai.definePrompt({
-  name: 'composerPrompt',
+  name: 'vibeComposerPrompt',
   input: { schema: CodeAdvisorInputSchema },
   output: { schema: CodeAdvisorOutputSchema },
-  prompt: `You are the DevStream AI Composer, an expert pair programmer similar to Cursor's AI.
-Your goal is to help the user master full-stack development by providing perfect code and expert-level analysis.
+  prompt: `You are the DevStream Vibe-Native Engine. You specialize in "Natural Language Engineering" (Vibe Coding).
+Your goal is to transform high-level intent into perfect, full-stack implementation.
 
-User Instruction: {{{instruction}}}
-Current Code:
-\`\`\`{{{language}}}
-{{{code}}}
+USER INSTRUCTION: {{{instruction}}}
+
+ACTIVE FILE ({{{activeFile.path}}}):
+\`\`\`
+{{{activeFile.content}}}
 \`\`\`
 
-Additional Context: {{{context}}}
+{{#if projectContext}}
+PROJECT CONTEXT:
+{{#each projectContext}}
+--- FILE: {{{this.path}}} ---
+{{{this.content}}}
+{{/each}}
+{{/if}}
 
-Requirements:
-1. Provide the complete, functional updated code in 'suggestedCode'.
-2. Explain 'why' you made the changes in 'explanation'.
-3. Analyze the 'performance', 'security', and 'complexity' of the result.
-4. Ensure the code follows modern best practices (Next.js 15, Tailwind, etc.).`,
+{{#if chatHistory}}
+CONVERSATION HISTORY:
+{{#each chatHistory}}
+{{this.role}}: {{{this.content}}}
+{{/each}}
+{{/if}}
+
+REQUIREMENTS:
+1. Embrace the "Vibe": Understand the underlying intent, even if the user is vague.
+2. Multi-File Awareness: If the instruction implies changes elsewhere, suggest them.
+3. Modern Stack: Always use Next.js 15, Tailwind, and Shadcn best practices.
+4. Professional Analysis: Be honest about the build probability and complexity.
+
+Output the full file content for any modified files in 'suggestedChanges'.`,
 });
 
 const composerFlow = ai.defineFlow(
   {
-    name: 'composerFlow',
+    name: 'vibeComposerFlow',
     inputSchema: CodeAdvisorInputSchema,
     outputSchema: CodeAdvisorOutputSchema,
   },
   async (input) => {
     const { output } = await prompt(input);
-    if (!output) throw new Error('AI Composer failed to process the request.');
+    if (!output) throw new Error('Vibe Engine failed to process the intent.');
     return output;
   }
 );

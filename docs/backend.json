@@ -1,22 +1,47 @@
-
 {
   "entities": {
     "Tutorial": {
       "title": "Coding Tutorial",
-      "description": "A video lesson on software development.",
+      "description": "A video lesson on software development with project-aware context.",
       "type": "object",
       "properties": {
         "title": { "type": "string" },
         "description": { "type": "string" },
         "videoUrl": { "type": "string" },
         "thumbnailUrl": { "type": "string" },
-        "authorName": { "type": "string" },
-        "authorId": { "type": "string" },
-        "tags": { "type": "array", "items": { "type": "string" } },
-        "difficulty": { "type": "string", "enum": ["Beginner", "Intermediate", "Advanced"] },
-        "createdAt": { "type": "string", "format": "date-time" }
+        "difficulty": { "type": "string", "enum": ["Beginner", "Intermediate", "Advanced", "Expert"] },
+        "files": { 
+          "type": "array", 
+          "items": { 
+            "type": "object",
+            "properties": {
+              "path": { "type": "string" },
+              "content": { "type": "string" }
+            }
+          } 
+        }
       },
-      "required": ["title", "videoUrl", "authorId"]
+      "required": ["title", "videoUrl"]
+    },
+    "UserWorkspace": {
+      "title": "Developer Workspace",
+      "description": "Saved project state for a user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "tutorialId": { "type": "string" },
+        "files": { 
+          "type": "array", 
+          "items": { 
+            "type": "object",
+            "properties": {
+              "path": { "type": "string" },
+              "content": { "type": "string" }
+            }
+          } 
+        },
+        "lastUpdated": { "type": "string", "format": "date-time" }
+      }
     },
     "UserProfile": {
       "title": "Developer Profile",
@@ -28,7 +53,7 @@
         "photoURL": { "type": "string" },
         "bio": { "type": "string" },
         "githubUrl": { "type": "string" },
-        "enrolledCourses": { "type": "array", "items": { "type": "string" } }
+        "skills": { "type": "array", "items": { "type": "string" } }
       }
     }
   },
@@ -40,9 +65,13 @@
       "schema": "#/entities/Tutorial",
       "description": "Collection of available coding video lessons."
     },
+    "workspaces/{workspaceId}": {
+      "schema": "#/entities/UserWorkspace",
+      "description": "User specific project clones and progress."
+    },
     "users/{userId}": {
       "schema": "#/entities/UserProfile",
-      "description": "User account and progress data."
+      "description": "User account and developer statistics."
     }
   }
 }
