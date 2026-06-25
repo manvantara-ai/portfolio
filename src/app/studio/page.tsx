@@ -135,8 +135,10 @@ function StudioContent() {
       setAiResult(result);
       setChatHistory(prev => [...prev, { role: 'model', content: result.explanation }]);
       setTerminalOutput(prev => [...prev, `[ai] Proposed ${result.suggestedChanges.length} files. Logic summary: ${result.previewSummary}`]);
-    } catch (error) {
+    } catch (error: any) {
       console.error(error);
+      const errorMsg = error.message || "Unknown neural glitch.";
+      setTerminalOutput(prev => [...prev, `[error] ${errorMsg}`]);
       toast({ variant: "destructive", title: "Composer Error", description: "The Vibe Engine encountered a neural glitch." });
     } finally {
       setLoading(false);

@@ -6,3 +6,4 @@ import '@/ai/flows/ai-vehicle-comparison.ts';
 import '@/ai/flows/ai-price-estimator.ts';
 import '@/ai/flows/ai-auto-news.ts';
 import '@/ai/flows/ai-car-details.ts';
+import '@/ai/flows/code-advisor.ts';

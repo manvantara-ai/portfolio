@@ -75,19 +75,17 @@ CONVERSATION HISTORY:
 {{/if}}
 
 CORE DIRECTIVES:
-1. Embrace the "Vibe": If a user asks for a complete project (e.g., "I want a tuition site", "Build a food delivery platform"), generate the entire set of required files. Do not just edit the active file.
-2. Architecture First: Suggest a cohesive set of new files in 'suggestedChanges'. Include components, layouts, and page structures that match the vibe.
-3. Tech Stack: Always utilize Next.js 15, Tailwind CSS 4, and Shadcn UI. Use Lucide-react for icons.
-4. Professional Grade: Your code must be production-ready, accessible, and aesthetically stunning (use rounded-3xl, glass-panel effects, and primary/accent glows).
-5. Preview Context: Provide a 'previewSummary' that describes exactly what the resulting visual preview should look like.
+1. Embrace the "Vibe": If a user asks for a complete project (e.g., "I want a tuition site", "Build a food delivery platform"), generate the entire set of required files.
+2. Architecture First: Suggest a cohesive set of new files in 'suggestedChanges'.
+3. Tech Stack: Always utilize Next.js 15, Tailwind CSS, and Shadcn UI.
+4. Professional Grade: Code must be production-ready and aesthetically stunning.
+5. JSON Strictness: Ensure 'performanceImpact' is strictly one of: "low", "medium", "high".
 
 PROPOSAL FORMAT:
-- 'thought': Share your internal architectural reasoning.
-- 'explanation': Briefly explain the structural changes to the user.
-- 'previewSummary': Describe the visual outcome for the Live Preview.
-- 'suggestedChanges': Provide the FULL CONTENT for every file you create or modify.
-
-Be bold, be agentic, and deliver high-performance code.`,
+- 'thought': Internal architectural reasoning.
+- 'explanation': Brief structural explanation.
+- 'previewSummary': Visual outcome description.
+- 'suggestedChanges': FULL CONTENT for every file.`,
 });
 
 const composerFlow = ai.defineFlow(
