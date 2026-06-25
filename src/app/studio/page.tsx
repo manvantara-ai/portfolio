@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect, useMemo, Suspense } from "react";
@@ -36,7 +35,10 @@ import {
   Monitor,
   Tablet,
   Box,
-  Layers
+  Layers,
+  Download,
+  PlusCircle,
+  FileCode
 } from "lucide-react";
 import { processComposerCommand, CodeAdvisorOutput } from "@/ai/flows/code-advisor";
 import { Badge } from "@/components/ui/badge";
@@ -45,6 +47,7 @@ import { cn } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
+import JSZip from "jszip";
 
 interface ProjectFile {
   path: string;
@@ -82,6 +85,7 @@ function StudioContent() {
   const [showTerminal, setShowTerminal] = useState(true);
   const [isBuilding, setIsBuilding] = useState(false);
   const [isPushing, setIsPushing] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
 
   // Load Template from Query Params
   useEffect(() => {
@@ -157,7 +161,6 @@ function StudioContent() {
             newFiles.push({ path: change.path, content: change.content });
             setTerminalOutput(prevOutput => [...prevOutput, `[fs] Created file: ${change.path}`]);
           }
-          // Focus on the first newly created file if we're generating a project
           if (idx === 0) nextActivePath = change.path;
         });
         return newFiles;
@@ -209,6 +212,44 @@ function StudioContent() {
     }, 2000);
   };
 
+  const handleNewProject = () => {
+    setTerminalOutput(prev => [...prev, "[fs] Purging current workspace...", "[fs] Bootstrapping fresh environment..."]);
+    setFiles(DEFAULT_FILES);
+    setActiveFilePath('page.tsx');
+    setChatHistory([]);
+    setAiResult(null);
+    toast({ title: "Workspace Reset", description: "A new fresh project workspace has been initialized." });
+  };
+
+  const handleExportZip = async () => {
+    setIsExporting(true);
+    setTerminalOutput(prev => [...prev, "[export] Initializing ZIP compression...", `[export] Bundling ${files.length} project files...`]);
+    
+    try {
+      const zip = new JSZip();
+      files.forEach((file) => {
+        zip.file(file.path, file.content);
+      });
+      
+      const content = await zip.generateAsync({ type: "blob" });
+      const url = window.URL.createObjectURL(content);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `firebase-studio-project-${Date.now()}.zip`;
+      link.click();
+      window.URL.revokeObjectURL(url);
+      
+      setTerminalOutput(prev => [...prev, "[export] ZIP archive generated and downloaded successfully."]);
+      toast({ title: "Export Complete", description: "Your project source code has been downloaded as a ZIP archive." });
+    } catch (error) {
+      console.error(error);
+      setTerminalOutput(prev => [...prev, "[error] Export failed: Compression fault."]);
+      toast({ variant: "destructive", title: "Export Error", description: "Failed to generate ZIP archive." });
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
   const handleFileClick = (path: string) => {
     setTerminalOutput(prev => [...prev, `[ide] Switching focus to ${path}`]);
     setActiveFilePath(path);
@@ -235,19 +276,37 @@ function StudioContent() {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="ghost" size="sm" className="h-8 text-[10px] font-bold gap-2 text-muted-foreground hover:text-white" onClick={handlePushToGitHub} disabled={isPushing}>{isPushing ? <Loader2 className="w-3 h-3 animate-spin" /> : <Github className="w-3 h-3" />}{isPushing ? 'PUSHING...' : 'GITHUB'}</Button>
-          <Button variant="ghost" size="sm" className="h-8 text-[10px] font-bold gap-2 text-muted-foreground" onClick={runBuild}>{isBuilding ? <Loader2 className="w-3 h-3 animate-spin" /> : <Rocket className="w-3 h-3" />}DEPLOY</Button>
+          <Button variant="ghost" size="sm" className="h-8 text-[10px] font-bold gap-2 text-muted-foreground hover:text-white" onClick={handleExportZip} disabled={isExporting}>
+            {isExporting ? <Loader2 className="w-3 h-3 animate-spin" /> : <Download className="w-3 h-3" />}
+            {isExporting ? 'EXPORTING...' : 'EXPORT ZIP'}
+          </Button>
+          <Button variant="ghost" size="sm" className="h-8 text-[10px] font-bold gap-2 text-muted-foreground hover:text-white" onClick={handlePushToGitHub} disabled={isPushing}>
+            {isPushing ? <Loader2 className="w-3 h-3 animate-spin" /> : <Github className="w-3 h-3" />}
+            {isPushing ? 'PUSHING...' : 'GITHUB'}
+          </Button>
+          <Button variant="ghost" size="sm" className="h-8 text-[10px] font-bold gap-2 text-muted-foreground" onClick={runBuild}>
+            {isBuilding ? <Loader2 className="w-3 h-3 animate-spin" /> : <Rocket className="w-3 h-3" />}
+            DEPLOY
+          </Button>
           <Button variant="secondary" size="sm" className="h-8 text-[10px] font-bold gap-2 bg-primary text-primary-foreground hover:bg-primary/90" onClick={handleManualSave}><Save className="w-3 h-3" />SYNC</Button>
         </div>
       </div>
 
       <main className="flex-1 flex overflow-hidden">
         <div className="w-72 border-r border-white/5 bg-black flex flex-col">
-          <div className="p-4 border-b border-white/5 flex items-center justify-between"><span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Project_Files</span><FolderTree className="w-3 h-3 text-muted-foreground" /></div>
+          <div className="p-4 border-b border-white/5 flex items-center justify-between">
+            <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Project_Files</span>
+            <div className="flex gap-2">
+              <Button variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground hover:text-white" onClick={handleNewProject} title="New Workspace">
+                <PlusCircle className="w-3.5 h-3.5" />
+              </Button>
+              <FolderTree className="w-3 h-3 text-muted-foreground" />
+            </div>
+          </div>
           <ScrollArea className="flex-1">
             <div className="p-2 space-y-1">
               {files.map(f => (
-                <div key={f.path} onClick={() => handleFileClick(f.path)} className={cn("p-2.5 rounded-lg cursor-pointer flex items-center gap-3 transition-colors", activeFilePath === f.path ? "bg-primary/10 text-primary border border-primary/20" : "text-muted-foreground hover:bg-white/5 hover:text-white")}><Code2 className="w-3.5 h-3.5" /><span className="text-xs font-mono">{f.path}</span></div>
+                <div key={f.path} onClick={() => handleFileClick(f.path)} className={cn("p-2.5 rounded-lg cursor-pointer flex items-center gap-3 transition-colors", activeFilePath === f.path ? "bg-primary/10 text-primary border border-primary/20" : "text-muted-foreground hover:bg-white/5 hover:text-white")}><FileCode className="w-3.5 h-3.5" /><span className="text-xs font-mono">{f.path}</span></div>
               ))}
             </div>
             <div className="mt-8 px-4"><span className="text-[9px] font-bold uppercase tracking-[0.3em] text-muted-foreground block mb-4">Live_Intel</span><div className="space-y-4"><Card className="bg-white/5 border-white/5"><CardContent className="p-4 space-y-3"><div className="flex justify-between items-center"><span className="text-[9px] font-bold text-muted-foreground">TRAFFIC_LOAD</span><Activity className="w-3 h-3 text-accent" /></div><div className="text-lg font-bold font-mono">1.8k req/s</div></CardContent></Card><Card className="bg-white/5 border-white/5"><CardContent className="p-4 space-y-3"><div className="flex justify-between items-center"><span className="text-[9px] font-bold text-muted-foreground">DB_NODES</span><Database className="w-3 h-3 text-primary" /></div><div className="text-lg font-bold font-mono">12 Active</div></CardContent></Card></div></div>
@@ -290,7 +349,6 @@ function StudioContent() {
                             </div>
                           </Card>
                         </div>
-                        {/* Vibe Context Injection */}
                         {chatHistory.findLast(m => m.role === 'model') && (
                           <div className="p-8 rounded-3xl bg-primary/5 border border-primary/20 animate-in slide-in-from-bottom-4">
                             <div className="flex items-center gap-2 mb-4">
@@ -310,7 +368,7 @@ function StudioContent() {
           )}
           <div className={cn("border-t border-white/5 bg-black transition-all", showTerminal ? "h-64" : "h-10")}>
             <div className="h-10 flex items-center justify-between px-4 cursor-pointer hover:bg-white/5" onClick={() => setShowTerminal(!showTerminal)}><div className="flex items-center gap-2"><TerminalIcon className="w-3.5 h-3.5 text-muted-foreground" /><span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground font-mono">Terminal: studio_console</span></div><div className="flex items-center gap-4"><div className="flex items-center gap-2"><div className="w-1.5 h-1.5 rounded-full bg-green-500" /><span className="text-[9px] font-bold uppercase text-muted-foreground">Sync Stable</span></div></div></div>
-            {showTerminal && (<ScrollArea className="h-52 p-6 font-mono text-[11px] text-muted-foreground bg-black/50">{terminalOutput.map((line, i) => (<div key={i} className="mb-1.5 flex gap-3"><span className="text-primary/30 font-bold">{i + 1}</span><span className="text-primary mr-2">❯</span><span>{line}</span></div>))}{(loading || isPreviewRefreshing) && (<div className="animate-pulse flex gap-3"><span className="text-primary/30 font-bold">...</span><span className="text-primary mr-2">❯</span><span>Processing binary objects...</span></div>)}</ScrollArea>)}
+            {showTerminal && (<ScrollArea className="h-52 p-6 font-mono text-[11px] text-muted-foreground bg-black/50">{terminalOutput.map((line, i) => (<div key={i} className="mb-1.5 flex gap-3"><span className="text-primary/30 font-bold">{i + 1}</span><span className="text-primary mr-2">❯</span><span>{line}</span></div>))}{(loading || isPreviewRefreshing || isExporting) && (<div className="animate-pulse flex gap-3"><span className="text-primary/30 font-bold">...</span><span className="text-primary mr-2">❯</span><span>Processing binary objects...</span></div>)}</ScrollArea>)}
           </div>
         </div>
 
@@ -319,7 +377,31 @@ function StudioContent() {
           <ScrollArea className="flex-1 p-8 space-y-10">
             {chatHistory.length === 0 && (<div className="h-full flex flex-col items-center justify-center text-center space-y-8 py-24 opacity-60"><div className="w-24 h-24 rounded-[2.5rem] bg-primary/5 border border-primary/10 flex items-center justify-center"><Sparkles className="w-10 h-10 text-primary/40" /></div><p className="text-xs text-muted-foreground leading-relaxed max-w-[280px] mx-auto uppercase tracking-widest font-bold">Identify Architectural Intent.<br/><span className="text-white italic mt-2 block">"I want a tuition website"</span></p></div>)}
             {chatHistory.map((msg, i) => (<div key={i} className={cn("p-6 rounded-[2rem] max-w-[95%] transition-all", msg.role === 'user' ? "ml-auto bg-primary/10 border border-primary/20 text-white" : "mr-auto bg-white/5 border border-white/5 text-muted-foreground")}><p className="text-sm leading-relaxed font-medium">{msg.content}</p></div>))}
-            {aiResult && (<div className="space-y-6 animate-in fade-in slide-in-from-right-8 duration-500"><div className="p-8 rounded-[2.5rem] bg-primary/5 border border-primary/20 relative overflow-hidden group shadow-2xl"><div className="flex items-center gap-2 mb-6"><Badge variant="outline" className="bg-primary/20 text-primary border-primary/20 text-[8px] font-bold px-3 py-1 uppercase tracking-widest">Architectural proposal</Badge></div><p className="text-sm text-muted-foreground italic mb-8 leading-relaxed">"{aiResult.thought}"</p><Button size="lg" className="w-full h-14 bg-primary text-primary-foreground font-bold text-sm tracking-widest active:scale-95 transition-all uppercase" onClick={applyChanges}>Compile & Sync ({aiResult.suggestedChanges.length} Files)</Button></div></div>)}
+            {aiResult && (
+              <div className="space-y-6 animate-in fade-in slide-in-from-right-8 duration-500">
+                <div className="p-8 rounded-[2.5rem] bg-primary/5 border border-primary/20 relative overflow-hidden group shadow-2xl">
+                  <div className="flex items-center gap-2 mb-6">
+                    <Badge variant="outline" className="bg-primary/20 text-primary border-primary/20 text-[8px] font-bold px-3 py-1 uppercase tracking-widest">Architectural proposal</Badge>
+                  </div>
+                  <p className="text-sm text-muted-foreground italic mb-8 leading-relaxed">"{aiResult.thought}"</p>
+                  <div className="grid grid-cols-3 gap-3 mb-6">
+                    <div className="text-center p-3 rounded-2xl bg-white/5 border border-white/5">
+                      <div className="text-[8px] font-bold text-muted-foreground uppercase mb-1">Performance</div>
+                      <div className="text-xs font-bold text-accent uppercase">{aiResult.analysis.performanceImpact}</div>
+                    </div>
+                    <div className="text-center p-3 rounded-2xl bg-white/5 border border-white/5">
+                      <div className="text-[8px] font-bold text-muted-foreground uppercase mb-1">Build Rank</div>
+                      <div className="text-xs font-bold text-primary">{aiResult.analysis.buildProbability}%</div>
+                    </div>
+                    <div className="text-center p-3 rounded-2xl bg-white/5 border border-white/5">
+                      <div className="text-[8px] font-bold text-muted-foreground uppercase mb-1">Security</div>
+                      <div className="text-xs font-bold text-green-500">SAFE</div>
+                    </div>
+                  </div>
+                  <Button size="lg" className="w-full h-14 bg-primary text-primary-foreground font-bold text-sm tracking-widest active:scale-95 transition-all uppercase" onClick={applyChanges}>Compile & Sync ({aiResult.suggestedChanges.length} Files)</Button>
+                </div>
+              </div>
+            )}
             {loading && (<div className="flex items-center gap-4 p-6 bg-white/5 rounded-[2rem] border border-white/5 shadow-inner"><Loader2 className="w-6 h-6 animate-spin text-primary" /><span className="text-[10px] font-bold uppercase tracking-[0.2em] animate-pulse">Running Neural Simulation...</span></div>)}
           </ScrollArea>
           <div className="p-8 bg-black/80 border-t border-white/5 backdrop-blur-3xl">
