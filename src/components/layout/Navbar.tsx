@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import {
   Sheet,
   SheetContent,
+  SheetHeader,
+  SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
 import {
@@ -126,7 +128,10 @@ export function Navbar() {
               </Button>
             </SheetTrigger>
             <SheetContent side="right" className="bg-[#0a0a0a] border-l border-white/10">
-              <div className="flex flex-col gap-6 mt-12">
+              <SheetHeader className="text-left mb-6">
+                <SheetTitle className="text-white uppercase tracking-widest text-sm">Navigation Menu</SheetTitle>
+              </SheetHeader>
+              <div className="flex flex-col gap-6">
                 {navLinks.map((link) => (
                   <Link
                     key={link.href}
