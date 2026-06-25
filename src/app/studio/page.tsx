@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
@@ -33,7 +32,9 @@ import {
   ShieldCheck,
   Smartphone,
   Monitor,
-  Tablet
+  Tablet,
+  Box,
+  Layers
 } from "lucide-react";
 import { processComposerCommand, CodeAdvisorOutput } from "@/ai/flows/code-advisor";
 import { Badge } from "@/components/ui/badge";
@@ -54,7 +55,7 @@ export default function FirebaseStudioIDE() {
   const [previewDevice, setPreviewDevice] = useState<'mobile' | 'tablet' | 'desktop'>('desktop');
   const [isPreviewRefreshing, setIsPreviewRefreshing] = useState(false);
   const [files, setFiles] = useState<ProjectFile[]>([
-    { path: 'page.tsx', content: `"use client";\n\nexport default function Page() {\n  return (\n    <div className="p-12 space-y-8 min-h-screen bg-black text-white font-headline">\n      <div className="p-16 rounded-[3rem] bg-primary/5 border border-primary/20 text-center relative overflow-hidden">\n        <h1 className="text-6xl font-bold tracking-tighter uppercase mb-4">Firebase_App_Alpha</h1>\n        <p className="text-muted-foreground text-xl italic max-w-md mx-auto">Vibe Code generation active. Waiting for architectural intent.</p>\n        <div className="absolute -bottom-10 -right-10 w-40 h-40 bg-primary/10 rounded-full blur-3xl" />\n      </div>\n    </div>\n  );\n}` },
+    { path: 'page.tsx', content: `"use client";\n\nexport default function Page() {\n  return (\n    <div className="p-12 space-y-8 min-h-screen bg-black text-white font-headline">\n      <div className="p-16 rounded-[3rem] bg-primary/5 border border-primary/20 text-center relative overflow-hidden">\n        <h1 className="text-6xl font-bold tracking-tighter uppercase mb-4">Firebase_Studio_App</h1>\n        <p className="text-muted-foreground text-xl italic max-w-md mx-auto">Welcome to the AI-Native Project Frontier.</p>\n        <div className="absolute -bottom-10 -right-10 w-40 h-40 bg-primary/10 rounded-full blur-3xl" />\n      </div>\n    </div>\n  );\n}` },
     { path: 'layout.tsx', content: `export default function Layout({ children }: { children: React.ReactNode }) {\n  return <section className="min-h-screen bg-[#050505] text-white">{children}</section>;\n}` },
     { path: 'globals.css', content: `@tailwind base;\n@tailwind components;\n@tailwind utilities;` },
   ]);
@@ -63,12 +64,20 @@ export default function FirebaseStudioIDE() {
   const [loading, setLoading] = useState(false);
   const [aiResult, setAiResult] = useState<CodeAdvisorOutput | null>(null);
   const [chatHistory, setChatHistory] = useState<{role: 'user' | 'model', content: string}[]>([]);
-  const [terminalOutput, setTerminalOutput] = useState<string[]>(["[system] Firebase Studio Engine v4.2.0 initialized.", "[system] Vibe Core: Ready."]);
+  const [terminalOutput, setTerminalOutput] = useState<string[]>(["[system] Firebase Studio Engine v4.2.5 initialized.", "[system] Environment: Production Sandbox.", "[vibe] Ready for architectural intent."]);
   const [showTerminal, setShowTerminal] = useState(true);
   const [isBuilding, setIsBuilding] = useState(false);
   const [isPushing, setIsPushing] = useState(false);
 
   const activeFile = useMemo(() => files.find(f => f.path === activeFilePath) || files[0], [files, activeFilePath]);
+
+  // Extract a simulated "Title" from the code for the preview
+  const previewTitle = useMemo(() => {
+    const match = activeFile.content.match(/<h1[^>]*>(.*?)<\/h1>/i) || 
+                  activeFile.content.match(/<h2[^>]*>(.*?)<\/h2>/i) ||
+                  activeFile.content.match(/title:\s*'([^']+)'/i);
+    return match ? match[1].replace(/<\/?[^>]+(>|$)/g, "") : "Project_Frontier";
+  }, [activeFile.content]);
 
   const handleComposerSubmit = async () => {
     if (!instruction.trim()) return;
@@ -77,6 +86,7 @@ export default function FirebaseStudioIDE() {
     setInstruction("");
     setLoading(true);
     setChatHistory(prev => [...prev, { role: 'user', content: currentInstruction }]);
+    setTerminalOutput(prev => [...prev, `[composer] Analyzing intent: "${currentInstruction}"`]);
 
     try {
       const result = await processComposerCommand({
@@ -88,10 +98,10 @@ export default function FirebaseStudioIDE() {
 
       setAiResult(result);
       setChatHistory(prev => [...prev, { role: 'model', content: result.explanation }]);
-      setTerminalOutput(prev => [...prev, `[ai] Proposed changes for ${result.suggestedChanges.length} files.`]);
+      setTerminalOutput(prev => [...prev, `[ai] Proposed ${result.suggestedChanges.length} files. Logic summary: ${result.previewSummary}`]);
     } catch (error) {
       console.error(error);
-      toast({ variant: "destructive", title: "Composer Error", description: "Vibe check failed." });
+      toast({ variant: "destructive", title: "Composer Error", description: "The Vibe Engine encountered a neural glitch." });
     } finally {
       setLoading(false);
     }
@@ -100,6 +110,8 @@ export default function FirebaseStudioIDE() {
   const applyChanges = () => {
     if (aiResult) {
       setIsPreviewRefreshing(true);
+      setTerminalOutput(prev => [...prev, "[swc] Transpiling TypeScript...", "[webpack] Bundling client-side assets..."]);
+      
       setFiles(prev => {
         const newFiles = [...prev];
         aiResult.suggestedChanges.forEach(change => {
@@ -113,25 +125,28 @@ export default function FirebaseStudioIDE() {
         });
         return newFiles;
       });
+      
+      const summary = aiResult.previewSummary;
       setAiResult(null);
-      setTerminalOutput(prev => [...prev, "[hmr] Hot Module Replacement active.", "[preview] Re-rendering project..."]);
       
       setTimeout(() => {
         setIsPreviewRefreshing(false);
-        toast({ title: "Build Success", description: "Vibe changes synced to project." });
-      }, 800);
+        setTerminalOutput(prev => [...prev, "[hmr] Hot Module Replacement successful.", `[preview] Rendering: ${summary}`]);
+        toast({ title: "Build Success", description: "Architectural changes successfully compiled." });
+      }, 1200);
     }
   };
 
   const runBuild = () => {
     setIsBuilding(true);
-    setTerminalOutput(prev => [...prev, "[build] Initializing tree-shaking...", "[build] Bundling production assets..."]);
+    setTerminalOutput(prev => [...prev, "[build] Optimizing production build...", "[build] Compressing assets...", "[build] Initializing Firebase deployment..."]);
     
     setTimeout(() => {
       setIsBuilding(false);
-      setTerminalOutput(prev => [...prev, "[build] Deployment successful."]);
+      setTerminalOutput(prev => [...prev, "[deploy] Hosting synced: project-live.web.app", "[deploy] Functions synchronized."]);
       setViewMode('preview');
-    }, 1500);
+      toast({ title: "Deployment Active", description: "Project is now live." });
+    }, 2000);
   };
 
   const handlePushToGitHub = () => {
@@ -160,16 +175,16 @@ export default function FirebaseStudioIDE() {
       {/* Studio IDE Top Bar */}
       <div className="h-12 border-b border-white/5 bg-black/40 flex items-center justify-between px-4">
         <div className="flex items-center gap-6">
-          <div className="flex items-center gap-2">
-            <Command className="w-4 h-4 text-primary" />
-            <span className="text-[10px] font-bold tracking-[0.2em] uppercase opacity-80">Firebase Studio IDE v4.2</span>
+          <div className="flex items-center gap-2 text-primary">
+            <Command className="w-4 h-4" />
+            <span className="text-[10px] font-bold tracking-[0.2em] uppercase opacity-80">Studio_IDE_v4.2.5</span>
           </div>
           <div className="h-4 w-[1px] bg-white/10" />
           <div className="flex gap-1">
             <Button 
               variant="ghost" 
               size="sm" 
-              className={cn("h-7 text-[9px] font-bold px-3", viewMode === 'code' && "bg-white/10 text-primary")}
+              className={cn("h-7 text-[9px] font-bold px-3", viewMode === 'code' && "bg-primary/10 text-primary")}
               onClick={() => setViewMode('code')}
             >
               <Code2 className="w-3 h-3 mr-1.5" /> CODE
@@ -177,8 +192,12 @@ export default function FirebaseStudioIDE() {
             <Button 
               variant="ghost" 
               size="sm" 
-              className={cn("h-7 text-[9px] font-bold px-3", viewMode === 'preview' && "bg-white/10 text-primary")}
-              onClick={() => setViewMode('preview')}
+              className={cn("h-7 text-[9px] font-bold px-3", viewMode === 'preview' && "bg-primary/10 text-primary")}
+              onClick={() => {
+                setViewMode('preview');
+                setIsPreviewRefreshing(true);
+                setTimeout(() => setIsPreviewRefreshing(false), 800);
+              }}
             >
               <Eye className="w-3 h-3 mr-1.5" /> PREVIEW
             </Button>
@@ -193,7 +212,7 @@ export default function FirebaseStudioIDE() {
             disabled={isPushing}
           >
             {isPushing ? <Loader2 className="w-3 h-3 animate-spin" /> : <Github className="w-3 h-3" />}
-            {isPushing ? 'PUSHING...' : 'PUSH TO GITHUB'}
+            {isPushing ? 'PUSHING...' : 'GITHUB'}
           </Button>
           <Button variant="ghost" size="sm" className="h-8 text-[10px] font-bold gap-2 text-muted-foreground" onClick={runBuild}>
             {isBuilding ? <Loader2 className="w-3 h-3 animate-spin" /> : <Rocket className="w-3 h-3" />}
@@ -206,7 +225,7 @@ export default function FirebaseStudioIDE() {
         {/* Left: Explorer & Data Overview */}
         <div className="w-72 border-r border-white/5 bg-black flex flex-col">
           <div className="p-4 border-b border-white/5 flex items-center justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Project Explorer</span>
+            <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Project_Files</span>
             <FolderTree className="w-3 h-3 text-muted-foreground" />
           </div>
           
@@ -218,7 +237,7 @@ export default function FirebaseStudioIDE() {
                   onClick={() => setActiveFilePath(f.path)}
                   className={cn(
                     "p-2.5 rounded-lg cursor-pointer flex items-center gap-3 transition-colors",
-                    activeFilePath === f.path ? "bg-white/5 text-primary border border-primary/10" : "text-muted-foreground hover:bg-white/5 hover:text-white"
+                    activeFilePath === f.path ? "bg-primary/10 text-primary border border-primary/20" : "text-muted-foreground hover:bg-white/5 hover:text-white"
                   )}
                 >
                   <Code2 className="w-3.5 h-3.5" />
@@ -228,15 +247,24 @@ export default function FirebaseStudioIDE() {
             </div>
 
             <div className="mt-8 px-4">
-              <span className="text-[9px] font-bold uppercase tracking-[0.3em] text-muted-foreground block mb-4">Live Project Intel</span>
+              <span className="text-[9px] font-bold uppercase tracking-[0.3em] text-muted-foreground block mb-4">Live_Intel</span>
               <div className="space-y-4">
                 <Card className="bg-white/5 border-white/5">
                   <CardContent className="p-4 space-y-3">
                     <div className="flex justify-between items-center">
-                      <span className="text-[9px] font-bold text-muted-foreground">SIM_TRAFFIC</span>
+                      <span className="text-[9px] font-bold text-muted-foreground">TRAFFIC_LOAD</span>
                       <Activity className="w-3 h-3 text-accent" />
                     </div>
-                    <div className="text-lg font-bold font-mono">1.2k req/s</div>
+                    <div className="text-lg font-bold font-mono">1.8k req/s</div>
+                  </CardContent>
+                </Card>
+                <Card className="bg-white/5 border-white/5">
+                  <CardContent className="p-4 space-y-3">
+                    <div className="flex justify-between items-center">
+                      <span className="text-[9px] font-bold text-muted-foreground">DB_NODES</span>
+                      <Database className="w-3 h-3 text-primary" />
+                    </div>
+                    <div className="text-lg font-bold font-mono">12 Active</div>
                   </CardContent>
                 </Card>
               </div>
@@ -277,7 +305,7 @@ export default function FirebaseStudioIDE() {
                 </div>
                 <div className="flex-1 h-6 bg-white/5 rounded-md flex items-center px-3 gap-2">
                   <ShieldCheck className="w-3 h-3 text-green-500" />
-                  <span className="text-[10px] font-mono text-muted-foreground truncate">localhost:3000/{activeFilePath === 'page.tsx' ? '' : activeFilePath.replace('.tsx', '')}</span>
+                  <span className="text-[10px] font-mono text-muted-foreground truncate">studio-live.firebaseapp.com/{activeFilePath === 'page.tsx' ? '' : activeFilePath.replace('.tsx', '')}</span>
                 </div>
                 <div className="flex gap-1">
                   <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setPreviewDevice('mobile')}><Smartphone className="w-3 h-3" /></Button>
@@ -290,7 +318,10 @@ export default function FirebaseStudioIDE() {
               <div className="flex-1 bg-black overflow-auto relative">
                 {isPreviewRefreshing && (
                   <div className="absolute inset-0 bg-black/80 z-50 flex items-center justify-center backdrop-blur-sm animate-in fade-in duration-200">
-                    <Loader2 className="w-10 h-10 animate-spin text-primary" />
+                    <div className="flex flex-col items-center gap-4">
+                      <Loader2 className="w-12 h-12 animate-spin text-primary" />
+                      <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-primary animate-pulse">Syncing_Context...</span>
+                    </div>
                   </div>
                 )}
 
@@ -302,38 +333,41 @@ export default function FirebaseStudioIDE() {
                       <header className="flex justify-between items-center pb-8 border-b border-white/5">
                         <div className="flex items-center gap-3">
                           <Rocket className="w-6 h-6 text-primary" />
-                          <span className="font-headline font-bold text-2xl tracking-tighter uppercase">Vibe_Service_Live</span>
+                          <span className="font-headline font-bold text-2xl tracking-tighter uppercase">Studio_Runtime</span>
                         </div>
-                        <Badge variant="outline" className="border-green-500/20 text-green-500 text-[10px] px-3 py-1">OPERATIONAL</Badge>
+                        <Badge variant="outline" className="border-green-500/20 text-green-500 text-[10px] px-3 py-1 font-mono tracking-widest">LIVE</Badge>
                       </header>
                       
-                      {/* Dynamic Content based on Active File Context */}
+                      {/* Dynamic Content based on Code Parsing */}
                       <div className="space-y-8">
-                        <div className="p-16 rounded-[3rem] bg-white/5 border border-white/10 text-center relative overflow-hidden">
-                           <h2 className="text-4xl font-bold tracking-tighter uppercase mb-4">
-                             {activeFilePath === 'page.tsx' ? 'Project_Frontier' : activeFilePath.toUpperCase()}
+                        <div className="p-16 rounded-[3rem] bg-white/5 border border-white/10 text-center relative overflow-hidden group">
+                           <h2 className="text-5xl font-bold tracking-tighter uppercase mb-4 text-white group-hover:text-primary transition-colors">
+                             {previewTitle}
                            </h2>
-                           <p className="text-muted-foreground text-lg italic max-w-md mx-auto">
-                             {chatHistory.findLast(m => m.role === 'model')?.content || "Initial Build Stable."}
+                           <p className="text-muted-foreground text-lg italic max-w-md mx-auto leading-relaxed">
+                             {chatHistory.findLast(m => m.role === 'model')?.content.slice(0, 100) || "Compilation Stable. Contextual Rendering Active."}...
                            </p>
                            <div className="mt-8 flex justify-center gap-4">
-                             <Button size="sm" className="rounded-full px-6">Explore</Button>
-                             <Button size="sm" variant="outline" className="rounded-full px-6">Docs</Button>
+                             <Button size="sm" className="rounded-full px-8 font-bold">DISCOVER</Button>
+                             <Button size="sm" variant="outline" className="rounded-full px-8 font-bold">DOCS</Button>
                            </div>
+                           <div className="absolute -bottom-10 -right-10 w-40 h-40 bg-primary/5 rounded-full blur-3xl group-hover:bg-primary/10 transition-colors" />
                         </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                           <Card className="bg-white/5 border-white/5 p-8 rounded-[2rem]">
-                              <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-4">Contextual Analysis</div>
-                              <p className="text-sm leading-relaxed opacity-60 italic">
-                                "{activeFile.content.slice(0, 150)}..."
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                           <Card className="bg-white/5 border-white/10 p-8 rounded-[2rem] hover:border-primary/30 transition-all">
+                              <Box className="w-6 h-6 text-primary mb-4" />
+                              <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-4">Module_Context</div>
+                              <p className="text-xs leading-relaxed opacity-60 font-mono">
+                                Rendering path: /{activeFilePath}
                               </p>
                            </Card>
-                           <Card className="bg-white/5 border-white/5 p-8 rounded-[2rem]">
-                              <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-4">Live Components</div>
+                           <Card className="bg-white/5 border-white/10 p-8 rounded-[2rem] md:col-span-2 hover:border-accent/30 transition-all">
+                              <Layers className="w-6 h-6 text-accent mb-4" />
+                              <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-4">Active_Dependency_Graph</div>
                               <div className="flex flex-wrap gap-2">
                                 {files.map(f => (
-                                  <Badge key={f.path} variant="secondary" className="bg-white/5 font-mono text-[10px]">{f.path}</Badge>
+                                  <Badge key={f.path} variant="secondary" className="bg-white/5 font-mono text-[9px] border-white/5">{f.path}</Badge>
                                 ))}
                               </div>
                            </Card>
@@ -356,7 +390,13 @@ export default function FirebaseStudioIDE() {
             >
               <div className="flex items-center gap-2">
                 <TerminalIcon className="w-3.5 h-3.5 text-muted-foreground" />
-                <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Studio_Console</span>
+                <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground font-mono">Terminal: studio_console</span>
+              </div>
+              <div className="flex items-center gap-4">
+                <div className="flex items-center gap-2">
+                  <div className="w-1.5 h-1.5 rounded-full bg-green-500" />
+                  <span className="text-[9px] font-bold uppercase text-muted-foreground">Sync Stable</span>
+                </div>
               </div>
             </div>
             {showTerminal && (
@@ -368,6 +408,13 @@ export default function FirebaseStudioIDE() {
                     <span>{line}</span>
                   </div>
                 ))}
+                {(loading || isPreviewRefreshing) && (
+                  <div className="animate-pulse flex gap-3">
+                    <span className="text-primary/30 font-bold">...</span>
+                    <span className="text-primary mr-2">❯</span>
+                    <span>Processing binary objects...</span>
+                  </div>
+                )}
               </ScrollArea>
             )}
           </div>
@@ -388,8 +435,9 @@ export default function FirebaseStudioIDE() {
                 <div className="w-24 h-24 rounded-[2.5rem] bg-primary/5 border border-primary/10 flex items-center justify-center">
                   <Sparkles className="w-10 h-10 text-primary/40" />
                 </div>
-                <p className="text-xs text-muted-foreground leading-relaxed max-w-[280px] mx-auto">
-                  Describe a full project intent. Try: <span className="text-white italic">"I want a professional tuition website"</span>.
+                <p className="text-xs text-muted-foreground leading-relaxed max-w-[280px] mx-auto uppercase tracking-widest font-bold">
+                  Identify Architectural Intent.<br/>
+                  <span className="text-white italic mt-2 block">"I want a tuition website"</span>
                 </p>
               </div>
             )}
@@ -413,7 +461,7 @@ export default function FirebaseStudioIDE() {
                     "{aiResult.thought}"
                   </p>
                   <Button size="lg" className="w-full h-14 bg-primary text-primary-foreground font-bold text-sm tracking-widest active:scale-95 transition-all uppercase" onClick={applyChanges}>
-                    Apply Vibe ({aiResult.suggestedChanges.length} Files)
+                    Compile & Sync ({aiResult.suggestedChanges.length} Files)
                   </Button>
                 </div>
               </div>
@@ -457,4 +505,3 @@ export default function FirebaseStudioIDE() {
     </div>
   );
 }
-

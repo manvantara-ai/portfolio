@@ -27,6 +27,7 @@ export type CodeAdvisorInput = z.infer<typeof CodeAdvisorInputSchema>;
 const CodeAdvisorOutputSchema = z.object({
   thought: z.string().describe('The AI internal reasoning about the "vibe" and technical requirements.'),
   explanation: z.string().describe('Clear, concise explanation for the user.'),
+  previewSummary: z.string().describe('A high-level summary of what the visual preview should show (e.g., "A food delivery dashboard with active orders").'),
   suggestedChanges: z.array(z.object({
     path: z.string(),
     content: z.string(),
@@ -78,16 +79,13 @@ CORE DIRECTIVES:
 2. Architecture First: Suggest a cohesive set of new files in 'suggestedChanges'. Include components, layouts, and page structures that match the vibe.
 3. Tech Stack: Always utilize Next.js 15, Tailwind CSS 4, and Shadcn UI. Use Lucide-react for icons.
 4. Professional Grade: Your code must be production-ready, accessible, and aesthetically stunning (use rounded-3xl, glass-panel effects, and primary/accent glows).
+5. Preview Context: Provide a 'previewSummary' that describes exactly what the resulting visual preview should look like.
 
 PROPOSAL FORMAT:
 - 'thought': Share your internal architectural reasoning.
 - 'explanation': Briefly explain the structural changes to the user.
+- 'previewSummary': Describe the visual outcome for the Live Preview.
 - 'suggestedChanges': Provide the FULL CONTENT for every file you create or modify.
-
-When bootstrapping a new project vibe:
-- Provide a robust layout.tsx.
-- Provide a feature-rich page.tsx.
-- Include at least 2-3 essential sub-components that make the project "functional" (e.g., Menu, CourseList, Cart).
 
 Be bold, be agentic, and deliver high-performance code.`,
 });
