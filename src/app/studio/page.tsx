@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect, useMemo, Suspense } from "react";
@@ -38,7 +39,8 @@ import {
   Layers,
   Download,
   PlusCircle,
-  FileCode
+  FileCode,
+  Hand
 } from "lucide-react";
 import { processComposerCommand, CodeAdvisorOutput } from "@/ai/flows/code-advisor";
 import { Badge } from "@/components/ui/badge";
@@ -81,11 +83,24 @@ function StudioContent() {
   const [loading, setLoading] = useState(false);
   const [aiResult, setAiResult] = useState<CodeAdvisorOutput | null>(null);
   const [chatHistory, setChatHistory] = useState<{role: 'user' | 'model', content: string}[]>([]);
-  const [terminalOutput, setTerminalOutput] = useState<string[]>(["[system] Firebase Studio Engine v4.2.5 initialized.", "[system] Environment: Production Sandbox.", "[vibe] Ready for architectural intent."]);
+  const [terminalOutput, setTerminalOutput] = useState<string[]>([
+    "[system] Firebase Studio Engine v4.2.5 initialized.",
+    "[system] Environment: Production Sandbox.",
+    "[vibe] Neural architectural link established.",
+    "[welcome] Hello! I am your AI partner. What shall we build today?"
+  ]);
   const [showTerminal, setShowTerminal] = useState(true);
   const [isBuilding, setIsBuilding] = useState(false);
   const [isPushing, setIsPushing] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
+
+  // Welcome Effects
+  useEffect(() => {
+    toast({
+      title: "Welcome to Firebase Studio",
+      description: "AI-Native Engineering environment initialized and ready for your intent.",
+    });
+  }, []);
 
   // Load Template from Query Params
   useEffect(() => {
@@ -377,7 +392,26 @@ function StudioContent() {
         <div className="w-[480px] border-l border-white/5 bg-[#0a0a0a] flex flex-col relative">
           <div className="p-4 border-b border-white/5 flex items-center justify-between bg-black/20"><div className="flex items-center gap-2"><Sparkles className="w-4 h-4 text-primary" /><span className="text-[10px] font-bold uppercase tracking-widest">Studio_Composer</span></div></div>
           <ScrollArea className="flex-1 p-8 space-y-10">
-            {chatHistory.length === 0 && (<div className="h-full flex flex-col items-center justify-center text-center space-y-8 py-24 opacity-60"><div className="w-24 h-24 rounded-[2.5rem] bg-primary/5 border border-primary/10 flex items-center justify-center"><Sparkles className="w-10 h-10 text-primary/40" /></div><p className="text-xs text-muted-foreground leading-relaxed max-w-[280px] mx-auto uppercase tracking-widest font-bold">Identify Architectural Intent.<br/><span className="text-white italic mt-2 block">"I want a tuition website"</span></p></div>)}
+            {chatHistory.length === 0 && (
+              <div className="h-full flex flex-col items-center justify-center text-center space-y-8 py-24 animate-in fade-in zoom-in-95 duration-700">
+                <div className="w-24 h-24 rounded-[2.5rem] bg-primary/5 border border-primary/10 flex items-center justify-center relative group">
+                  <Sparkles className="w-10 h-10 text-primary group-hover:scale-110 transition-transform" />
+                  <div className="absolute inset-0 bg-primary/10 blur-2xl rounded-full opacity-50" />
+                </div>
+                <div className="space-y-4 max-w-[320px]">
+                  <h4 className="text-2xl font-headline font-bold uppercase tracking-tight flex items-center justify-center gap-2">
+                    Welcome <Hand className="w-5 h-5 text-yellow-500" />
+                  </h4>
+                  <p className="text-xs text-muted-foreground leading-relaxed uppercase tracking-[0.2em] font-bold">
+                    I am the Studio Vibe Engine. <br/> Describe your high-level project vision below.
+                  </p>
+                  <div className="pt-8 grid grid-cols-1 gap-2">
+                    <div className="p-4 rounded-2xl bg-white/5 border border-white/10 text-[10px] font-bold text-primary italic">"I want a full-stack tuition platform"</div>
+                    <div className="p-4 rounded-2xl bg-white/5 border border-white/10 text-[10px] font-bold text-accent italic">"Build me a professional food delivery app"</div>
+                  </div>
+                </div>
+              </div>
+            )}
             {chatHistory.map((msg, i) => (<div key={i} className={cn("p-6 rounded-[2rem] max-w-[95%] transition-all", msg.role === 'user' ? "ml-auto bg-primary/10 border border-primary/20 text-white" : "mr-auto bg-white/5 border border-white/5 text-muted-foreground")}><p className="text-sm leading-relaxed font-medium">{msg.content}</p></div>))}
             {aiResult && (
               <div className="space-y-6 animate-in fade-in slide-in-from-right-8 duration-500">
