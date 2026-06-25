@@ -24,7 +24,10 @@ import {
   Layout as LayoutIcon,
   BarChart3,
   Globe,
-  Database
+  Database,
+  Github,
+  GitBranch,
+  CheckCircle2
 } from "lucide-react";
 import { processComposerCommand, CodeAdvisorOutput } from "@/ai/flows/code-advisor";
 import { Badge } from "@/components/ui/badge";
@@ -57,6 +60,7 @@ export default function VibeWorkspace({ params }: { params: Promise<{ id: string
   const [terminalOutput, setTerminalOutput] = useState<string[]>(["[system] Vibe Engine initialized.", "[system] Environment: Production Simulation."]);
   const [showTerminal, setShowTerminal] = useState(true);
   const [isBuilding, setIsBuilding] = useState(false);
+  const [isPushing, setIsPushing] = useState(false);
 
   const activeFile = useMemo(() => files.find(f => f.path === activeFilePath) || files[0], [files, activeFilePath]);
 
@@ -118,6 +122,25 @@ export default function VibeWorkspace({ params }: { params: Promise<{ id: string
     }, 1500);
   };
 
+  const handlePushToGitHub = () => {
+    setIsPushing(true);
+    setTerminalOutput(prev => [
+      ...prev, 
+      "[git] git add .", 
+      `[git] git commit -m "Vibe changes applied via DevStream AI"`,
+      "[git] git push origin main"
+    ]);
+
+    setTimeout(() => {
+      setIsPushing(false);
+      setTerminalOutput(prev => [...prev, "[git] Successfully pushed to origin/main"]);
+      toast({
+        title: "GitHub Sync Success",
+        description: "Changes have been successfully pushed to your repository.",
+      });
+    }, 2000);
+  };
+
   return (
     <div className="flex flex-col h-screen overflow-hidden bg-[#050505] text-white">
       <Navbar />
@@ -148,8 +171,22 @@ export default function VibeWorkspace({ params }: { params: Promise<{ id: string
               <Eye className="w-3 h-3 mr-1.5" /> PREVIEW
             </Button>
           </div>
+          <div className="h-4 w-[1px] bg-white/10 mx-1" />
+          <div className="flex items-center gap-2 text-[10px] font-bold text-muted-foreground uppercase tracking-widest px-2">
+            <GitBranch className="w-3 h-3" /> main
+          </div>
         </div>
         <div className="flex items-center gap-2">
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            className="h-8 text-[10px] font-bold gap-2 text-muted-foreground hover:text-white"
+            onClick={handlePushToGitHub}
+            disabled={isPushing}
+          >
+            {isPushing ? <Loader2 className="w-3 h-3 animate-spin" /> : <Github className="w-3 h-3" />}
+            {isPushing ? 'PUSHING...' : 'PUSH TO GITHUB'}
+          </Button>
           <Button variant="ghost" size="sm" className="h-8 text-[10px] font-bold gap-2 text-muted-foreground" onClick={runBuild}>
             {isBuilding ? <Loader2 className="w-3 h-3 animate-spin" /> : <Rocket className="w-3 h-3" />}
             DEPLOY
@@ -319,6 +356,7 @@ export default function VibeWorkspace({ params }: { params: Promise<{ id: string
                   </div>
                 ))}
                 {isBuilding && <div className="animate-pulse flex gap-3"><span className="text-primary/40 font-bold">...</span><span className="text-primary mr-2">❯</span><span>Compiling...</span></div>}
+                {isPushing && <div className="animate-pulse flex gap-3"><span className="text-primary/40 font-bold">...</span><span className="text-primary mr-2">❯</span><span>Compressing objects: 100% (12/12), done...</span></div>}
               </ScrollArea>
             )}
           </div>
