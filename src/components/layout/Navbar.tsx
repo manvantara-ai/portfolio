@@ -2,7 +2,7 @@
 "use client";
 
 import Link from "next/link";
-import { Gauge, Search, Layers, PenLine, DollarSign, Newspaper, Menu, LogOut, User, Calculator } from "lucide-react";
+import { Terminal, Search, Video, Sparkles, BookOpen, Menu, LogOut, User, Code } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -28,13 +28,11 @@ export function Navbar() {
   const { user } = useUser();
 
   const navLinks = [
-    { href: "/", label: "Home", icon: Gauge },
-    { href: "/explore", label: "Explore", icon: Search },
-    { href: "/price", label: "Price Predictor", icon: DollarSign },
-    { href: "/compare", label: "Compare", icon: Layers },
-    { href: "/tools/emi", label: "EMI Calculator", icon: Calculator },
-    { href: "/news", label: "News", icon: Newspaper },
-    { href: "/submit", label: "Submit Review", icon: PenLine },
+    { href: "/", label: "Home", icon: Terminal },
+    { href: "/courses", label: "Courses", icon: BookOpen },
+    { href: "/tutorials", label: "Tutorials", icon: Video },
+    { href: "/ai-tutor", label: "AI Tutor", icon: Sparkles },
+    { href: "/playground", label: "Playground", icon: Code },
   ];
 
   const handleSignIn = async () => {
@@ -60,20 +58,20 @@ export function Navbar() {
       <div className="container mx-auto px-4 h-20 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2 group">
           <div className="w-10 h-10 rounded bg-primary flex items-center justify-center transition-transform group-hover:scale-110">
-            <Gauge className="text-primary-foreground w-6 h-6" />
+            <Terminal className="text-primary-foreground w-6 h-6" />
           </div>
           <span className="font-headline text-2xl font-bold tracking-tighter">
-            GEAR<span className="text-primary">SCRIBE</span>
+            DEV<span className="text-primary">STREAM</span>
           </span>
         </Link>
 
         {/* Desktop Nav */}
-        <div className="hidden xl:flex items-center gap-6">
+        <div className="hidden xl:flex items-center gap-8">
           {navLinks.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className="text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors flex items-center gap-2"
+              className="text-sm font-bold uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors flex items-center gap-2"
             >
               <link.icon className="w-4 h-4" />
               {link.label}
@@ -100,6 +98,9 @@ export function Navbar() {
                   </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link href="/profile">Profile</Link>
+                </DropdownMenuItem>
                 <DropdownMenuItem onClick={handleSignOut} className="text-destructive focus:text-destructive">
                   <LogOut className="mr-2 h-4 w-4" />
                   <span>Sign out</span>
@@ -109,8 +110,8 @@ export function Navbar() {
           ) : (
             <Button 
               onClick={handleSignIn}
-              variant="outline" 
-              className="border-primary/50 text-primary hover:bg-primary/10 h-9"
+              variant="default" 
+              className="bg-primary text-primary-foreground font-bold"
             >
               Sign In
             </Button>

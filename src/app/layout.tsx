@@ -1,11 +1,12 @@
+
 import type {Metadata} from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 import { FirebaseClientProvider } from '@/firebase';
 
 export const metadata: Metadata = {
-  title: 'GearScribe | Intelligent Automotive Reviews',
-  description: 'AI-driven car review aggregator, comparative analysis, and structured maintenance forecasts.',
+  title: 'DevStream | Master Full-Stack Development',
+  description: 'The ultimate video coding platform with AI-powered code explanation and real-time tutorials.',
 };
 
 export default function RootLayout({

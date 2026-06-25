@@ -2,40 +2,34 @@
 {
   "placeholderImages": [
     {
-      "id": "hero-car",
-      "description": "Luxury electric supercar in a dark futuristic studio",
-      "imageUrl": "https://picsum.photos/seed/gear-hero/1200/600",
-      "imageHint": "supercar futuristic"
+      "id": "coding-hero",
+      "description": "A dark cinematic shot of a coding environment with neon accents",
+      "imageUrl": "https://picsum.photos/seed/dev-hero/1200/600",
+      "imageHint": "coding environment"
     },
     {
-      "id": "suv-profile",
-      "description": "Modern electric SUV profile in urban night setting",
-      "imageUrl": "https://picsum.photos/seed/gear-suv/800/600",
-      "imageHint": "electric SUV"
+      "id": "tutorial-thumb-1",
+      "description": "React and Next.js tutorial thumbnail",
+      "imageUrl": "https://picsum.photos/seed/dev-react/800/450",
+      "imageHint": "react code"
     },
     {
-      "id": "interior-tech",
-      "description": "High-tech car cockpit with large digital displays",
-      "imageUrl": "https://picsum.photos/seed/gear-interior/800/600",
-      "imageHint": "car cockpit"
+      "id": "tutorial-thumb-2",
+      "description": "Python data science lesson thumbnail",
+      "imageUrl": "https://picsum.photos/seed/dev-python/800/450",
+      "imageHint": "python programming"
     },
     {
-      "id": "engine-detail",
-      "description": "Precision engineered electric motor assembly",
-      "imageUrl": "https://picsum.photos/seed/gear-engine/800/600",
-      "imageHint": "electric motor"
+      "id": "tutorial-thumb-3",
+      "description": "Cybersecurity and ethical hacking thumbnail",
+      "imageUrl": "https://picsum.photos/seed/dev-security/800/450",
+      "imageHint": "cybersecurity code"
     },
     {
-      "id": "car-action",
-      "description": "Performance vehicle driving on a scenic mountain road",
-      "imageUrl": "https://picsum.photos/seed/gear-action/1200/600",
-      "imageHint": "performance car"
-    },
-    {
-      "id": "car-detail-wheel",
-      "description": "Close up of a luxury car alloy wheel",
-      "imageUrl": "https://picsum.photos/seed/gear-wheel/800/800",
-      "imageHint": "car wheel"
+      "id": "developer-avatar",
+      "description": "Professional developer profile placeholder",
+      "imageUrl": "https://picsum.photos/seed/dev-avatar/200/200",
+      "imageHint": "professional developer"
     }
   ]
 }
