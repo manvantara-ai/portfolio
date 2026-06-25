@@ -55,7 +55,7 @@ export default function FirebaseStudioIDE() {
   const [previewDevice, setPreviewDevice] = useState<'mobile' | 'tablet' | 'desktop'>('desktop');
   const [isPreviewRefreshing, setIsPreviewRefreshing] = useState(false);
   const [files, setFiles] = useState<ProjectFile[]>([
-    { path: 'page.tsx', content: `"use client";\n\nexport default function Page() {\n  return (\n    <div className="p-12 space-y-8 min-h-screen bg-black text-white font-headline">\n      <div className="p-16 rounded-[3rem] bg-primary/5 border border-primary/20 text-center relative overflow-hidden">\n        <h1 className="text-6xl font-bold tracking-tighter uppercase mb-4">Firebase_Studio_App</h1>\n        <p className="text-muted-foreground text-xl italic max-w-md mx-auto">Welcome to the AI-Native Project Frontier.</p>\n        <div className="absolute -bottom-10 -right-10 w-40 h-40 bg-primary/10 rounded-full blur-3xl" />\n      </div>\n    </div>\n  );\n}` },
+    { path: 'page.tsx', content: `"use client";\n\nexport default function Page() {\n  return (\n    <div className="p-12 space-y-8 min-h-screen bg-black text-white font-headline">\n      <div className="p-16 rounded-[3rem] bg-primary/5 border border-primary/20 text-center relative overflow-hidden">\n        <h1 className="text-6xl font-bold tracking-tighter uppercase mb-4 text-white">Firebase_Studio_App</h1>\n        <p className="text-muted-foreground text-xl italic max-w-md mx-auto">Welcome to the AI-Native Project Frontier.</p>\n        <div className="absolute -bottom-10 -right-10 w-40 h-40 bg-primary/10 rounded-full blur-3xl" />\n      </div>\n    </div>\n  );\n}` },
     { path: 'layout.tsx', content: `export default function Layout({ children }: { children: React.ReactNode }) {\n  return <section className="min-h-screen bg-[#050505] text-white">{children}</section>;\n}` },
     { path: 'globals.css', content: `@tailwind base;\n@tailwind components;\n@tailwind utilities;` },
   ]);
@@ -112,13 +112,16 @@ export default function FirebaseStudioIDE() {
       setIsPreviewRefreshing(true);
       setTerminalOutput(prev => [...prev, "[swc] Transpiling TypeScript...", "[webpack] Bundling client-side assets..."]);
       
+      let firstNewFilePath = "";
+
       setFiles(prev => {
         const newFiles = [...prev];
-        aiResult.suggestedChanges.forEach(change => {
+        aiResult.suggestedChanges.forEach((change, idx) => {
           const index = newFiles.findIndex(f => f.path === change.path);
           if (index !== -1) {
             newFiles[index] = { path: change.path, content: change.content };
           } else {
+            if (idx === 0) firstNewFilePath = change.path;
             newFiles.push({ path: change.path, content: change.content });
             setTerminalOutput(prevOutput => [...prevOutput, `[fs] Created file: ${change.path}`]);
           }
@@ -131,10 +134,30 @@ export default function FirebaseStudioIDE() {
       
       setTimeout(() => {
         setIsPreviewRefreshing(false);
+        if (firstNewFilePath) {
+          setActiveFilePath(firstNewFilePath);
+          setTerminalOutput(prev => [...prev, `[ide] Switching focus to ${firstNewFilePath}`]);
+        }
         setTerminalOutput(prev => [...prev, "[hmr] Hot Module Replacement successful.", `[preview] Rendering: ${summary}`]);
         toast({ title: "Build Success", description: "Architectural changes successfully compiled." });
       }, 1200);
     }
+  };
+
+  const handleManualSave = () => {
+    setTerminalOutput(prev => [...prev, `[fs] Synchronizing ${activeFilePath} to local disk...`]);
+    setTimeout(() => {
+      setTerminalOutput(prev => [...prev, `[fs] ${activeFilePath} saved successfully.`]);
+      toast({
+        title: "File Saved",
+        description: `${activeFilePath} has been updated in the project context.`,
+      });
+      // Optionally trigger a preview refresh if in preview mode
+      if (viewMode === 'preview') {
+        setIsPreviewRefreshing(true);
+        setTimeout(() => setIsPreviewRefreshing(false), 500);
+      }
+    }, 400);
   };
 
   const runBuild = () => {
@@ -217,6 +240,15 @@ export default function FirebaseStudioIDE() {
           <Button variant="ghost" size="sm" className="h-8 text-[10px] font-bold gap-2 text-muted-foreground" onClick={runBuild}>
             {isBuilding ? <Loader2 className="w-3 h-3 animate-spin" /> : <Rocket className="w-3 h-3" />}
             DEPLOY
+          </Button>
+          <Button 
+            variant="secondary" 
+            size="sm" 
+            className="h-8 text-[10px] font-bold gap-2 bg-primary text-primary-foreground hover:bg-primary/90"
+            onClick={handleManualSave}
+          >
+            <Save className="w-3 h-3" />
+            SYNC
           </Button>
         </div>
       </div>
@@ -333,7 +365,7 @@ export default function FirebaseStudioIDE() {
                       <header className="flex justify-between items-center pb-8 border-b border-white/5">
                         <div className="flex items-center gap-3">
                           <Rocket className="w-6 h-6 text-primary" />
-                          <span className="font-headline font-bold text-2xl tracking-tighter uppercase">Studio_Runtime</span>
+                          <span className="font-headline font-bold text-2xl tracking-tighter uppercase text-white">Studio_Runtime</span>
                         </div>
                         <Badge variant="outline" className="border-green-500/20 text-green-500 text-[10px] px-3 py-1 font-mono tracking-widest">LIVE</Badge>
                       </header>
@@ -349,7 +381,7 @@ export default function FirebaseStudioIDE() {
                            </p>
                            <div className="mt-8 flex justify-center gap-4">
                              <Button size="sm" className="rounded-full px-8 font-bold">DISCOVER</Button>
-                             <Button size="sm" variant="outline" className="rounded-full px-8 font-bold">DOCS</Button>
+                             <Button size="sm" variant="outline" className="rounded-full px-8 font-bold text-white border-white/10 hover:bg-white/5">DOCS</Button>
                            </div>
                            <div className="absolute -bottom-10 -right-10 w-40 h-40 bg-primary/5 rounded-full blur-3xl group-hover:bg-primary/10 transition-colors" />
                         </div>
@@ -358,7 +390,7 @@ export default function FirebaseStudioIDE() {
                            <Card className="bg-white/5 border-white/10 p-8 rounded-[2rem] hover:border-primary/30 transition-all">
                               <Box className="w-6 h-6 text-primary mb-4" />
                               <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-4">Module_Context</div>
-                              <p className="text-xs leading-relaxed opacity-60 font-mono">
+                              <p className="text-xs leading-relaxed opacity-60 font-mono text-white">
                                 Rendering path: /{activeFilePath}
                               </p>
                            </Card>
@@ -367,7 +399,96 @@ export default function FirebaseStudioIDE() {
                               <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-4">Active_Dependency_Graph</div>
                               <div className="flex flex-wrap gap-2">
                                 {files.map(f => (
-                                  <Badge key={f.path} variant="secondary" className="bg-white/5 font-mono text-[9px] border-white/5">{f.path}</Badge>
+                                  <Badge key={f.path} variant="secondary" className="bg-white/5 font-mono text-[9px] border-white/5 text-muted-foreground">{f.path}</Badge>
+                                ))}
+                              </div>
+                           </Card>
+                        </div>
+                      </div>
+                   </div>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="flex-1 bg-[#111] m-4 rounded-3xl border border-white/10 overflow-hidden flex flex-col relative group">
+              {/* Browser Chrome */}
+              <div className="h-10 bg-black/40 border-b border-white/5 flex items-center px-4 gap-4">
+                <div className="flex gap-2 items-center">
+                  <ArrowLeft className="w-3.5 h-3.5 text-muted-foreground/40" />
+                  <ArrowRight className="w-3.5 h-3.5 text-muted-foreground/40" />
+                  <RefreshCw 
+                    className={cn("w-3.5 h-3.5 text-muted-foreground cursor-pointer hover:text-white transition-all", isPreviewRefreshing && "animate-spin")} 
+                    onClick={() => {
+                      setIsPreviewRefreshing(true);
+                      setTimeout(() => setIsPreviewRefreshing(false), 800);
+                    }}
+                  />
+                </div>
+                <div className="flex-1 h-6 bg-white/5 rounded-md flex items-center px-3 gap-2">
+                  <ShieldCheck className="w-3 h-3 text-green-500" />
+                  <span className="text-[10px] font-mono text-muted-foreground truncate">studio-live.firebaseapp.com/{activeFilePath === 'page.tsx' ? '' : activeFilePath.replace('.tsx', '')}</span>
+                </div>
+                <div className="flex gap-1">
+                  <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setPreviewDevice('mobile')}><Smartphone className="w-3 h-3" /></Button>
+                  <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setPreviewDevice('tablet')}><Tablet className="w-3 h-3" /></Button>
+                  <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setPreviewDevice('desktop')}><Monitor className="w-3 h-3" /></Button>
+                </div>
+              </div>
+
+              {/* Simulated App Frame Content */}
+              <div className="flex-1 bg-black overflow-auto relative">
+                {isPreviewRefreshing && (
+                  <div className="absolute inset-0 bg-black/80 z-50 flex items-center justify-center backdrop-blur-sm animate-in fade-in duration-200">
+                    <div className="flex flex-col items-center gap-4">
+                      <Loader2 className="w-12 h-12 animate-spin text-primary" />
+                      <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-primary animate-pulse">Syncing_Context...</span>
+                    </div>
+                  </div>
+                )}
+
+                <div className={cn(
+                  "p-8 animate-in fade-in duration-500 mx-auto transition-all",
+                  previewDevice === 'mobile' ? 'max-w-[375px]' : previewDevice === 'tablet' ? 'max-w-[768px]' : 'max-w-none'
+                )}>
+                   <div className="space-y-12 py-12">
+                      <header className="flex justify-between items-center pb-8 border-b border-white/5">
+                        <div className="flex items-center gap-3">
+                          <Rocket className="w-6 h-6 text-primary" />
+                          <span className="font-headline font-bold text-2xl tracking-tighter uppercase text-white">Studio_Runtime</span>
+                        </div>
+                        <Badge variant="outline" className="border-green-500/20 text-green-500 text-[10px] px-3 py-1 font-mono tracking-widest">LIVE</Badge>
+                      </header>
+                      
+                      {/* Dynamic Content based on Code Parsing */}
+                      <div className="space-y-8">
+                        <div className="p-16 rounded-[3rem] bg-white/5 border border-white/10 text-center relative overflow-hidden group">
+                           <h2 className="text-5xl font-bold tracking-tighter uppercase mb-4 text-white group-hover:text-primary transition-colors">
+                             {previewTitle}
+                           </h2>
+                           <p className="text-muted-foreground text-lg italic max-w-md mx-auto leading-relaxed">
+                             {chatHistory.findLast(m => m.role === 'model')?.content.slice(0, 100) || "Compilation Stable. Contextual Rendering Active."}...
+                           </p>
+                           <div className="mt-8 flex justify-center gap-4">
+                             <Button size="sm" className="rounded-full px-8 font-bold">DISCOVER</Button>
+                             <Button size="sm" variant="outline" className="rounded-full px-8 font-bold text-white border-white/10 hover:bg-white/5">DOCS</Button>
+                           </div>
+                           <div className="absolute -bottom-10 -right-10 w-40 h-40 bg-primary/5 rounded-full blur-3xl group-hover:bg-primary/10 transition-colors" />
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                           <Card className="bg-white/5 border-white/10 p-8 rounded-[2rem] hover:border-primary/30 transition-all">
+                              <Box className="w-6 h-6 text-primary mb-4" />
+                              <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-4">Module_Context</div>
+                              <p className="text-xs leading-relaxed opacity-60 font-mono text-white">
+                                Rendering path: /{activeFilePath}
+                              </p>
+                           </Card>
+                           <Card className="bg-white/5 border-white/10 p-8 rounded-[2rem] md:col-span-2 hover:border-accent/30 transition-all">
+                              <Layers className="w-6 h-6 text-accent mb-4" />
+                              <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-4">Active_Dependency_Graph</div>
+                              <div className="flex flex-wrap gap-2">
+                                {files.map(f => (
+                                  <Badge key={f.path} variant="secondary" className="bg-white/5 font-mono text-[9px] border-white/5 text-muted-foreground">{f.path}</Badge>
                                 ))}
                               </div>
                            </Card>
@@ -488,7 +609,7 @@ export default function FirebaseStudioIDE() {
                     handleComposerSubmit();
                   }
                 }}
-                className="min-h-[160px] bg-white/5 border-white/10 text-sm focus-visible:ring-primary rounded-[2rem] p-8 pr-16 leading-relaxed resize-none shadow-2xl"
+                className="min-h-[160px] bg-white/5 border-white/10 text-sm focus-visible:ring-primary rounded-[2rem] p-8 pr-16 leading-relaxed resize-none shadow-2xl text-white"
               />
               <Button 
                 size="icon" 
