@@ -74,12 +74,17 @@ CONVERSATION HISTORY:
 {{/if}}
 
 REQUIREMENTS:
-1. Embrace the "Vibe": Understand the underlying intent, even if the user is vague.
-2. Multi-File Awareness: If the instruction implies changes elsewhere, suggest them.
-3. Modern Stack: Always use Next.js 15, Tailwind, and Shadcn best practices.
-4. Professional Analysis: Be honest about the build probability and complexity.
+1. Embrace the "Vibe": Understand the underlying intent. If the user asks for a complete project (e.g., "I want a food delivery app", "tuition website"), do not just edit the active file. Generate a cohesive set of new files required for that project.
+2. Multi-File Awareness: If the instruction implies changes across multiple files or the creation of new ones, suggest them all in 'suggestedChanges'.
+3. Modern Stack: Always use Next.js 15, Tailwind CSS, and Shadcn UI best practices. Use Lucide-react for icons.
+4. Professional Analysis: Be honest about the build probability and complexity. For full project generation, complexity is usually high.
 
-Output the full file content for any modified files in 'suggestedChanges'.`,
+When suggesting changes for a brand new project vibe:
+- Provide a clear layout.tsx if needed.
+- Provide a high-quality, feature-rich page.tsx.
+- Include essential components that make the "vibe" real (e.g., for food delivery, include Menu, Cart, and Checkout sections).
+
+Output the full file content for any modified or newly created files in 'suggestedChanges'.`,
 });
 
 const composerFlow = ai.defineFlow(

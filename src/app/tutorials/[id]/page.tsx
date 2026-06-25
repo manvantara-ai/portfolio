@@ -85,7 +85,11 @@ export default function VibeWorkspace({ params }: { params: Promise<{ id: string
 
       setAiResult(result);
       setChatHistory(prev => [...prev, { role: 'model', content: result.explanation }]);
-      setTerminalOutput(prev => [...prev, `[ai] Compiled changes for ${result.suggestedChanges.length} files.`]);
+      setTerminalOutput(prev => [...prev, `[ai] Proposed changes for ${result.suggestedChanges.length} files.`]);
+      
+      if (result.suggestedChanges.length > 3) {
+        setTerminalOutput(prev => [...prev, "[system] Complex architectural shift detected. Scaffolding new environment..."]);
+      }
     } catch (error) {
       console.error(error);
       toast({ variant: "destructive", title: "Composer Error", description: "Vibe check failed." });
@@ -104,7 +108,9 @@ export default function VibeWorkspace({ params }: { params: Promise<{ id: string
           if (index !== -1) {
             newFiles[index] = { path: change.path, content: change.content };
           } else {
+            // New file creation
             newFiles.push({ path: change.path, content: change.content });
+            setTerminalOutput(prevOutput => [...prevOutput, `[fs] Created new file: ${change.path}`]);
           }
         });
         return newFiles;
@@ -446,7 +452,7 @@ export default function VibeWorkspace({ params }: { params: Promise<{ id: string
                 <div>
                   <h4 className="font-bold text-sm uppercase tracking-[0.2em] mb-3">Initiate Vibe Command</h4>
                   <p className="text-xs text-muted-foreground leading-relaxed max-w-[240px] mx-auto">
-                    Describe high-level intent. The engine will simulate complex architectural shifts and provide a real-time data overview.
+                    Describe high-level intent like "Make me a tuition platform" or "Food delivery app". The engine will scaffold the entire project structure.
                   </p>
                 </div>
               </div>
@@ -509,7 +515,7 @@ export default function VibeWorkspace({ params }: { params: Promise<{ id: string
           <div className="p-6 bg-black/80 border-t border-white/5 backdrop-blur-3xl">
             <div className="relative">
               <Textarea
-                placeholder="Talk to your code... (e.g., 'Make the preview more vibrant')"
+                placeholder="Describe your project intent... (e.g., 'I want a food delivery app')"
                 value={instruction}
                 onChange={(e) => setInstruction(e.target.value)}
                 onKeyDown={(e) => {
