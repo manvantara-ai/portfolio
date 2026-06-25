@@ -32,11 +32,11 @@ export default function Home() {
         <div className="container mx-auto px-4 relative z-10 text-center md:text-left">
           <div className="max-w-5xl">
             <Badge variant="outline" className="mb-6 border-primary/40 text-primary px-4 py-2 font-bold tracking-[0.3em] bg-primary/5 rounded-full uppercase text-[10px]">
-              <Sparkles className="w-3 h-3 mr-2" /> Powered by Vibe Engine Pro
+              <Sparkles className="w-3 h-3 mr-2" /> Powered by Trinity Engine
             </Badge>
             <h1 className="text-7xl md:text-[9rem] font-headline font-bold leading-[0.85] mb-8 tracking-tighter uppercase text-white accent-glow">
-              FIREBASE<br />
-              <span className="text-primary italic">STUDIO.</span>
+              TRINITY<br />
+              <span className="text-primary italic">PROJECT.</span>
             </h1>
             <p className="text-xl md:text-3xl text-muted-foreground mb-12 max-w-3xl leading-relaxed">
               The AI-Native workspace for Natural Language Engineering. Stop writing code, start communicating architecture.
@@ -65,7 +65,7 @@ export default function Home() {
               <Rocket className="text-primary w-14 h-14 mb-8" />
               <h3 className="text-6xl font-headline font-bold mb-6 text-white uppercase tracking-tighter">Vibe Composer</h3>
               <p className="text-muted-foreground text-xl mb-12 leading-relaxed">
-                Describe full-stack intent—like food delivery apps or tuition platforms—and watch as Firebase Studio scaffolds your entire directory.
+                Describe full-stack intent—like food delivery apps or tuition platforms—and watch as Trinity scaffolds your entire directory.
               </p>
               <Button asChild size="lg" className="h-14 px-10 font-bold bg-white text-black hover:bg-primary hover:text-white transition-colors">
                 <Link href="/studio">START VIBING</Link>

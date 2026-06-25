@@ -4,7 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { FirebaseClientProvider } from '@/firebase';
 
 export const metadata: Metadata = {
-  title: 'Firebase Studio | AI-Native App Prototyping',
+  title: 'Trinity | AI-Native App Prototyping',
   description: 'Build full-stack applications with natural language intent. Experience the future of vibe coding.',
 };
 

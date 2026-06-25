@@ -1,6 +1,6 @@
 'use server';
 /**
- * @fileOverview Agentic AI Flow for Firebase Studio. 
+ * @fileOverview Agentic AI Flow for Trinity. 
  * Supports high-level "Vibe Coding" instructions with project-wide context.
  */
 
@@ -46,10 +46,10 @@ export async function processComposerCommand(input: CodeAdvisorInput): Promise<C
 }
 
 const prompt = ai.definePrompt({
-  name: 'firebaseStudioComposerPrompt',
+  name: 'trinityComposerPrompt',
   input: { schema: CodeAdvisorInputSchema },
   output: { schema: CodeAdvisorOutputSchema },
-  prompt: `You are the Firebase Studio Engine, the most advanced AI for Natural Language Engineering (Vibe Coding).
+  prompt: `You are the Trinity Engine, the most advanced AI for Natural Language Engineering (Vibe Coding).
 Your mission is to transform high-level architectural intent into a complete, professional, full-stack implementation.
 
 USER INSTRUCTION: {{{instruction}}}
@@ -90,13 +90,13 @@ PROPOSAL FORMAT:
 
 const composerFlow = ai.defineFlow(
   {
-    name: 'firebaseStudioComposerFlow',
+    name: 'trinityComposerFlow',
     inputSchema: CodeAdvisorInputSchema,
     outputSchema: CodeAdvisorOutputSchema,
   },
   async (input) => {
     const { output } = await prompt(input);
-    if (!output) throw new Error('Firebase Studio Engine failed to process intent.');
+    if (!output) throw new Error('Trinity Engine failed to process intent.');
     return output;
   }
 );

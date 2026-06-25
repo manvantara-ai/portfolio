@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link";
@@ -61,7 +60,7 @@ export function Navbar() {
             <Rocket className="text-primary-foreground w-5 h-5" />
           </div>
           <span className="font-headline text-xl font-bold tracking-tighter text-white uppercase">
-            FIREBASE<span className="text-primary italic">STUDIO</span>
+            TRINITY<span className="text-primary italic">STUDIO</span>
           </span>
         </Link>
 
