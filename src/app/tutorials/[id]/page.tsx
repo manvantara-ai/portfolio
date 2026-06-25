@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, use, useEffect, useRef } from "react";
+import { useState, use, useEffect, useMemo } from "react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -12,10 +12,7 @@ import {
   ChevronRight, 
   Command,
   Zap,
-  ShieldCheck,
   Activity,
-  Copy,
-  Check,
   Maximize2,
   FolderTree,
   Play,
@@ -23,13 +20,19 @@ import {
   Rocket,
   MessageSquare,
   Search,
-  X
+  Eye,
+  Layout as LayoutIcon,
+  BarChart3,
+  Globe,
+  Database
 } from "lucide-react";
-import { processComposerCommand, CodeAdvisorOutput, CodeAdvisorInput } from "@/ai/flows/code-advisor";
+import { processComposerCommand, CodeAdvisorOutput } from "@/ai/flows/code-advisor";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
+import { Card, CardContent } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
 
 interface ProjectFile {
   path: string;
@@ -40,9 +43,10 @@ export default function VibeWorkspace({ params }: { params: Promise<{ id: string
   const { id } = use(params);
   
   // Workspace State
+  const [viewMode, setViewMode] = useState<'code' | 'preview'>('code');
   const [files, setFiles] = useState<ProjectFile[]>([
-    { path: 'page.tsx', content: `"use client";\n\nexport default function Page() {\n  return (\n    <div className="p-8">\n      <h1 className="text-4xl font-bold">Hello Vibe Coding</h1>\n      <p className="mt-4 text-muted-foreground">Ask AI to change anything.</p>\n    </div>\n  );\n}` },
-    { path: 'layout.tsx', content: `export default function Layout({ children }: { children: React.ReactNode }) {\n  return <section>{children}</section>;\n}` },
+    { path: 'page.tsx', content: `"use client";\n\nexport default function Page() {\n  return (\n    <div className="p-8 space-y-6">\n      <div className="p-12 rounded-3xl bg-primary/10 border border-primary/20 text-center">\n        <h1 className="text-5xl font-bold tracking-tighter">Vibe_App_v1</h1>\n        <p className="mt-4 text-muted-foreground text-xl italic">Live Preview Active</p>\n      </div>\n      <div className="grid grid-cols-2 gap-4">\n        <div className="h-32 rounded-2xl bg-white/5 border border-white/10" />\n        <div className="h-32 rounded-2xl bg-white/5 border border-white/10" />\n      </div>\n    </div>\n  );\n}` },
+    { path: 'layout.tsx', content: `export default function Layout({ children }: { children: React.ReactNode }) {\n  return <section className="min-h-screen bg-[#050505] text-white">{children}</section>;\n}` },
     { path: 'globals.css', content: `@tailwind base;\n@tailwind components;\n@tailwind utilities;` },
   ]);
   const [activeFilePath, setActiveFilePath] = useState('page.tsx');
@@ -50,11 +54,11 @@ export default function VibeWorkspace({ params }: { params: Promise<{ id: string
   const [loading, setLoading] = useState(false);
   const [aiResult, setAiResult] = useState<CodeAdvisorOutput | null>(null);
   const [chatHistory, setChatHistory] = useState<{role: 'user' | 'model', content: string}[]>([]);
-  const [terminalOutput, setTerminalOutput] = useState<string[]>(["[system] Workspace initialized.", "[system] Ready for instructions."]);
+  const [terminalOutput, setTerminalOutput] = useState<string[]>(["[system] Vibe Engine initialized.", "[system] Environment: Production Simulation."]);
   const [showTerminal, setShowTerminal] = useState(true);
   const [isBuilding, setIsBuilding] = useState(false);
 
-  const activeFile = files.find(f => f.path === activeFilePath) || files[0];
+  const activeFile = useMemo(() => files.find(f => f.path === activeFilePath) || files[0], [files, activeFilePath]);
 
   const handleComposerSubmit = async () => {
     if (!instruction.trim()) return;
@@ -74,10 +78,10 @@ export default function VibeWorkspace({ params }: { params: Promise<{ id: string
 
       setAiResult(result);
       setChatHistory(prev => [...prev, { role: 'model', content: result.explanation }]);
-      setTerminalOutput(prev => [...prev, `[ai] Proposed changes for ${result.suggestedChanges.length} files.`]);
+      setTerminalOutput(prev => [...prev, `[ai] Compiled changes for ${result.suggestedChanges.length} files.`]);
     } catch (error) {
       console.error(error);
-      toast({ variant: "destructive", title: "Composer Error", description: "Failed to process the vibe." });
+      toast({ variant: "destructive", title: "Composer Error", description: "Vibe check failed." });
     } finally {
       setLoading(false);
     }
@@ -98,19 +102,20 @@ export default function VibeWorkspace({ params }: { params: Promise<{ id: string
         return newFiles;
       });
       setAiResult(null);
-      setTerminalOutput(prev => [...prev, "[system] Changes applied successfully."]);
-      toast({ title: "Build Success", description: "The workspace has been updated." });
+      setTerminalOutput(prev => [...prev, "[system] Hot Module Replacement active.", "[system] Refreshing Live Preview..."]);
+      toast({ title: "Build Success", description: "Vibe changes synced." });
     }
   };
 
   const runBuild = () => {
     setIsBuilding(true);
-    setTerminalOutput(prev => [...prev, "[build] Starting compilation...", "[build] Optimizing tailwind classes...", "[build] Verifying component tree..."]);
+    setTerminalOutput(prev => [...prev, "[build] Initializing tree-shaking...", "[build] Bundling assets..."]);
     
     setTimeout(() => {
       setIsBuilding(false);
-      setTerminalOutput(prev => [...prev, "[build] Done. Application live at http://localhost:3000"]);
-    }, 2000);
+      setTerminalOutput(prev => [...prev, "[build] Deployment successful."]);
+      setViewMode('preview');
+    }, 1500);
   };
 
   return (
@@ -122,139 +127,225 @@ export default function VibeWorkspace({ params }: { params: Promise<{ id: string
         <div className="flex items-center gap-6">
           <div className="flex items-center gap-2">
             <Command className="w-4 h-4 text-primary" />
-            <span className="text-xs font-bold tracking-tighter uppercase opacity-80">DevStream IDE v1.2</span>
+            <span className="text-[10px] font-bold tracking-[0.2em] uppercase opacity-80">DevStream Workspace v2.0</span>
           </div>
           <div className="h-4 w-[1px] bg-white/10" />
-          <div className="flex gap-2">
-            {files.map(f => (
-              <button
-                key={f.path}
-                onClick={() => setActiveFilePath(f.path)}
-                className={cn(
-                  "px-3 py-1 rounded-md text-[10px] font-bold transition-all",
-                  activeFilePath === f.path ? "bg-primary/20 text-primary border border-primary/20" : "text-muted-foreground hover:text-white"
-                )}
-              >
-                {f.path}
-              </button>
-            ))}
+          <div className="flex gap-1">
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className={cn("h-7 text-[9px] font-bold px-3", viewMode === 'code' && "bg-white/10 text-primary")}
+              onClick={() => setViewMode('code')}
+            >
+              <Code2 className="w-3 h-3 mr-1.5" /> CODE
+            </Button>
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className={cn("h-7 text-[9px] font-bold px-3", viewMode === 'preview' && "bg-white/10 text-primary")}
+              onClick={() => setViewMode('preview')}
+            >
+              <Eye className="w-3 h-3 mr-1.5" /> PREVIEW
+            </Button>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="ghost" size="sm" className="h-8 text-xs font-bold gap-2" onClick={runBuild}>
+          <Button variant="ghost" size="sm" className="h-8 text-[10px] font-bold gap-2 text-muted-foreground" onClick={runBuild}>
             {isBuilding ? <Loader2 className="w-3 h-3 animate-spin" /> : <Rocket className="w-3 h-3" />}
-            RUN BUILD
+            DEPLOY
           </Button>
-          <Button variant="secondary" size="sm" className="h-8 text-xs font-bold gap-2 bg-white text-black hover:bg-white/90">
+          <Button variant="secondary" size="sm" className="h-8 text-[10px] font-bold gap-2 bg-primary text-primary-foreground hover:bg-primary/90">
             <Save className="w-3 h-3" />
-            SYNC WORKSPACE
+            SYNC
           </Button>
         </div>
       </div>
 
       <main className="flex-1 flex overflow-hidden">
-        {/* Left: File Tree & Video Mini */}
-        <div className="w-64 border-r border-white/5 bg-black flex flex-col">
+        {/* Left: Explorer & Data Overview */}
+        <div className="w-72 border-r border-white/5 bg-black flex flex-col">
           <div className="p-4 border-b border-white/5 flex items-center justify-between">
             <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Explorer</span>
             <FolderTree className="w-3 h-3 text-muted-foreground" />
           </div>
-          <ScrollArea className="flex-1 p-2">
-            {files.map(f => (
-              <div 
-                key={f.path}
-                onClick={() => setActiveFilePath(f.path)}
-                className={cn(
-                  "p-2 rounded-lg cursor-pointer flex items-center gap-3 transition-colors",
-                  activeFilePath === f.path ? "bg-white/5 text-primary" : "text-muted-foreground hover:bg-white/5 hover:text-white"
-                )}
-              >
-                <Code2 className="w-3 h-3" />
-                <span className="text-xs font-mono">{f.path}</span>
+          
+          <ScrollArea className="flex-1">
+            <div className="p-2 space-y-1">
+              {files.map(f => (
+                <div 
+                  key={f.path}
+                  onClick={() => setActiveFilePath(f.path)}
+                  className={cn(
+                    "p-2.5 rounded-lg cursor-pointer flex items-center gap-3 transition-colors",
+                    activeFilePath === f.path ? "bg-white/5 text-primary" : "text-muted-foreground hover:bg-white/5 hover:text-white"
+                  )}
+                >
+                  <Code2 className="w-3.5 h-3.5" />
+                  <span className="text-xs font-mono">{f.path}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-8 px-4">
+              <span className="text-[9px] font-bold uppercase tracking-[0.3em] text-muted-foreground block mb-4">Real Data Overview</span>
+              <div className="space-y-4">
+                <Card className="bg-white/5 border-white/5">
+                  <CardContent className="p-4 space-y-3">
+                    <div className="flex justify-between items-center">
+                      <span className="text-[9px] font-bold text-muted-foreground">TRAFFIC</span>
+                      <Activity className="w-3 h-3 text-accent" />
+                    </div>
+                    <div className="text-lg font-bold font-mono">1.2k req/s</div>
+                    <Progress value={78} className="h-1 bg-white/5" />
+                  </CardContent>
+                </Card>
+                
+                <Card className="bg-white/5 border-white/5">
+                  <CardContent className="p-4 space-y-3">
+                    <div className="flex justify-between items-center">
+                      <span className="text-[9px] font-bold text-muted-foreground">DATABASE</span>
+                      <Database className="w-3 h-3 text-primary" />
+                    </div>
+                    <div className="text-lg font-bold font-mono">4.2 GB</div>
+                    <div className="flex gap-1">
+                      {[1,2,3,4,5,6].map(i => <div key={i} className="h-4 flex-1 bg-primary/20 rounded-sm" />)}
+                    </div>
+                  </CardContent>
+                </Card>
               </div>
-            ))}
+            </div>
           </ScrollArea>
           
-          {/* Picture in Picture Video Placeholder */}
-          <div className="p-2 border-t border-white/5">
-            <div className="aspect-video rounded-lg bg-white/5 relative overflow-hidden group cursor-pointer">
-              <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity">
-                <Play className="w-6 h-6 fill-primary text-primary" />
-              </div>
-              <div className="p-2 absolute bottom-0 w-full bg-gradient-to-t from-black text-[8px] font-bold uppercase text-white/60">
-                Instructional Stream
-              </div>
+          <div className="p-4 border-t border-white/5 bg-white/[0.02]">
+            <div className="aspect-video rounded-xl bg-black border border-white/5 flex items-center justify-center group cursor-pointer relative overflow-hidden">
+               <Play className="w-8 h-8 fill-primary text-primary opacity-40 group-hover:opacity-100 transition-opacity" />
+               <div className="absolute top-2 left-2 flex items-center gap-1.5">
+                  <div className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
+                  <span className="text-[8px] font-bold text-red-500 uppercase tracking-widest">Live Stream</span>
+               </div>
             </div>
           </div>
         </div>
 
-        {/* Center: IDE Editor */}
-        <div className="flex-1 flex flex-col bg-[#080808]">
-          <div className="flex-1 relative font-mono text-sm overflow-hidden flex flex-col">
-            <div className="flex-1 overflow-auto p-8">
-              <Textarea
-                value={activeFile.content}
-                onChange={(e) => {
-                  const newContent = e.target.value;
-                  setFiles(prev => prev.map(f => f.path === activeFilePath ? { ...f, content: newContent } : f));
-                }}
-                className="w-full h-full bg-transparent border-none focus-visible:ring-0 resize-none text-blue-100/90 leading-relaxed font-mono text-base p-0"
-                spellCheck={false}
-              />
-            </div>
-            
-            {/* Terminal Drawer */}
-            <div className={cn(
-              "border-t border-white/5 bg-black transition-all",
-              showTerminal ? "h-48" : "h-10"
-            )}>
-              <div 
-                className="h-10 flex items-center justify-between px-4 cursor-pointer hover:bg-white/5"
-                onClick={() => setShowTerminal(!showTerminal)}
-              >
-                <div className="flex items-center gap-2">
-                  <TerminalIcon className="w-3 h-3 text-muted-foreground" />
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Terminal Output</span>
-                </div>
-                <Badge variant="outline" className="text-[8px] border-green-500/20 text-green-500">STABLE</Badge>
+        {/* Center: Editor / Preview */}
+        <div className="flex-1 flex flex-col bg-[#080808] relative">
+          {viewMode === 'code' ? (
+            <div className="flex-1 flex flex-col overflow-hidden">
+              <div className="flex-1 overflow-auto p-10">
+                <Textarea
+                  value={activeFile.content}
+                  onChange={(e) => {
+                    const newContent = e.target.value;
+                    setFiles(prev => prev.map(f => f.path === activeFilePath ? { ...f, content: newContent } : f));
+                  }}
+                  className="w-full h-full bg-transparent border-none focus-visible:ring-0 resize-none text-blue-100/80 leading-relaxed font-mono text-base p-0"
+                  spellCheck={false}
+                />
               </div>
-              {showTerminal && (
-                <ScrollArea className="h-38 p-4 font-mono text-[11px] text-muted-foreground">
-                  {terminalOutput.map((line, i) => (
-                    <div key={i} className="mb-1">
-                      <span className="text-primary mr-2">❯</span>
-                      {line}
-                    </div>
-                  ))}
-                  {isBuilding && <div className="animate-pulse">_</div>}
-                </ScrollArea>
-              )}
             </div>
+          ) : (
+            <div className="flex-1 bg-white/5 m-4 rounded-3xl border border-white/10 overflow-hidden relative group">
+              {/* Simulated App Frame */}
+              <div className="absolute inset-0 bg-background overflow-auto p-8 animate-in fade-in duration-500">
+                 <div className="max-w-4xl mx-auto space-y-8">
+                    <header className="flex justify-between items-center pb-6 border-b border-white/5">
+                      <div className="flex items-center gap-2">
+                        <Globe className="w-5 h-5 text-primary" />
+                        <span className="font-bold tracking-tighter uppercase">Vibe_Service_Live</span>
+                      </div>
+                      <Badge variant="outline" className="border-green-500/20 text-green-500 text-[10px]">OPERATIONAL</Badge>
+                    </header>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <Card className="bg-white/5 border-white/5 p-6">
+                        <BarChart3 className="w-5 h-5 text-accent mb-4" />
+                        <h4 className="text-sm font-bold opacity-60">Conversion Rate</h4>
+                        <p className="text-3xl font-bold mt-2 tracking-tighter">14.2%</p>
+                      </Card>
+                      <Card className="bg-white/5 border-white/5 p-6">
+                        <Activity className="w-5 h-5 text-primary mb-4" />
+                        <h4 className="text-sm font-bold opacity-60">Avg. Response</h4>
+                        <p className="text-3xl font-bold mt-2 tracking-tighter">180ms</p>
+                      </Card>
+                      <Card className="bg-white/5 border-white/5 p-6">
+                        <LayoutIcon className="w-5 h-5 text-muted-foreground mb-4" />
+                        <h4 className="text-sm font-bold opacity-60">Active Nodes</h4>
+                        <p className="text-3xl font-bold mt-2 tracking-tighter">24</p>
+                      </Card>
+                    </div>
+
+                    <div className="p-20 rounded-3xl border border-dashed border-white/10 flex flex-col items-center justify-center text-center">
+                       <LayoutIcon className="w-12 h-12 text-muted-foreground/20 mb-4" />
+                       <p className="text-muted-foreground font-medium">Application content rendering from <span className="text-white font-mono">{activeFilePath}</span></p>
+                    </div>
+                 </div>
+              </div>
+              <div className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity">
+                <Button variant="secondary" size="sm" className="h-8 text-[10px] font-bold">
+                  OPEN IN NEW TAB
+                </Button>
+              </div>
+            </div>
+          )}
+          
+          {/* Terminal Drawer */}
+          <div className={cn(
+            "border-t border-white/5 bg-black transition-all",
+            showTerminal ? "h-56" : "h-10"
+          )}>
+            <div 
+              className="h-10 flex items-center justify-between px-4 cursor-pointer hover:bg-white/5"
+              onClick={() => setShowTerminal(!showTerminal)}
+            >
+              <div className="flex items-center gap-2">
+                <TerminalIcon className="w-3.5 h-3.5 text-muted-foreground" />
+                <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Vibe_Console</span>
+              </div>
+              <div className="flex items-center gap-4">
+                <div className="flex items-center gap-1.5">
+                  <div className="w-1 h-1 rounded-full bg-green-500" />
+                  <span className="text-[8px] font-bold text-muted-foreground uppercase">Sync Stable</span>
+                </div>
+                <Badge variant="outline" className="text-[8px] h-4 border-white/10 uppercase">v2.1.0</Badge>
+              </div>
+            </div>
+            {showTerminal && (
+              <ScrollArea className="h-44 p-6 font-mono text-[11px] text-muted-foreground">
+                {terminalOutput.map((line, i) => (
+                  <div key={i} className="mb-1.5 flex gap-3">
+                    <span className="text-primary/40 font-bold">{i + 1}</span>
+                    <span className="text-primary mr-2">❯</span>
+                    <span>{line}</span>
+                  </div>
+                ))}
+                {isBuilding && <div className="animate-pulse flex gap-3"><span className="text-primary/40 font-bold">...</span><span className="text-primary mr-2">❯</span><span>Compiling...</span></div>}
+              </ScrollArea>
+            )}
           </div>
         </div>
 
         {/* Right: Vibe Composer */}
-        <div className="w-[400px] border-l border-white/5 bg-[#0a0a0a] flex flex-col relative">
+        <div className="w-[440px] border-l border-white/5 bg-[#0a0a0a] flex flex-col relative">
           <div className="p-4 border-b border-white/5 flex items-center justify-between bg-black/20">
             <div className="flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-primary" />
-              <span className="text-[10px] font-bold uppercase tracking-widest">Vibe Composer</span>
+              <span className="text-[10px] font-bold uppercase tracking-widest">Composer_Engine</span>
             </div>
             <div className="flex gap-2">
-              <Badge className="bg-primary/10 text-primary border-primary/20 text-[8px]">PRO</Badge>
+              <Badge className="bg-primary/10 text-primary border-primary/20 text-[8px] font-bold">AGENT_READY</Badge>
             </div>
           </div>
 
-          <ScrollArea className="flex-1 p-6 space-y-6">
+          <ScrollArea className="flex-1 p-6 space-y-8">
             {chatHistory.length === 0 && (
-              <div className="h-full flex flex-col items-center justify-center text-center space-y-4 py-20">
-                <div className="p-4 rounded-full bg-primary/5">
-                  <MessageSquare className="w-10 h-10 text-primary/40" />
+              <div className="h-full flex flex-col items-center justify-center text-center space-y-6 py-24">
+                <div className="w-16 h-16 rounded-3xl bg-primary/5 border border-primary/10 flex items-center justify-center">
+                  <Sparkles className="w-8 h-8 text-primary/40" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-sm uppercase tracking-widest mb-2">Initialize Vibe</h4>
-                  <p className="text-xs text-muted-foreground leading-relaxed max-w-[200px]">
-                    Describe your intent. AI will handle the technical implementation across your workspace.
+                  <h4 className="font-bold text-sm uppercase tracking-[0.2em] mb-3">Initiate Vibe Command</h4>
+                  <p className="text-xs text-muted-foreground leading-relaxed max-w-[240px] mx-auto">
+                    Describe high-level intent. The engine will simulate complex architectural shifts and provide a real-time data overview.
                   </p>
                 </div>
               </div>
@@ -262,60 +353,62 @@ export default function VibeWorkspace({ params }: { params: Promise<{ id: string
 
             {chatHistory.map((msg, i) => (
               <div key={i} className={cn(
-                "p-4 rounded-xl max-w-[90%]",
+                "p-5 rounded-2xl max-w-[95%] transition-all",
                 msg.role === 'user' ? "ml-auto bg-primary/10 border border-primary/10" : "mr-auto bg-white/5 border border-white/5"
               )}>
-                <p className="text-xs leading-relaxed">
+                <p className="text-xs leading-relaxed font-medium">
                   {msg.content}
                 </p>
               </div>
             ))}
 
             {aiResult && (
-              <div className="space-y-4 animate-in fade-in slide-in-from-right-4">
-                <div className="p-5 rounded-2xl bg-primary/5 border border-primary/20">
-                  <div className="flex items-center gap-2 mb-3">
-                    <Zap className="w-3 h-3 text-primary" />
-                    <span className="text-[10px] font-bold text-primary uppercase">Proposal Ready</span>
+              <div className="space-y-4 animate-in fade-in slide-in-from-right-6 duration-500">
+                <div className="p-6 rounded-3xl bg-primary/5 border border-primary/20 relative overflow-hidden group">
+                  <div className="absolute top-0 right-0 p-3 opacity-20">
+                    <Zap className="w-12 h-12 text-primary" />
                   </div>
-                  <p className="text-xs text-muted-foreground italic mb-4 leading-relaxed">
+                  <div className="flex items-center gap-2 mb-4">
+                    <Badge variant="outline" className="bg-primary/20 text-primary border-primary/20 text-[8px]">PROPOSAL_GENERATED</Badge>
+                  </div>
+                  <p className="text-xs text-muted-foreground italic mb-6 leading-relaxed">
                     "{aiResult.thought}"
                   </p>
-                  <Button size="sm" className="w-full h-10 bg-primary text-white font-bold cobalt-glow" onClick={applyChanges}>
-                    APPLY CHANGES ({aiResult.suggestedChanges.length})
+                  <Button size="lg" className="w-full h-12 bg-primary text-primary-foreground font-bold text-xs tracking-widest" onClick={applyChanges}>
+                    SYNC VIBE ({aiResult.suggestedChanges.length} FILES)
                   </Button>
                 </div>
 
                 <div className="grid grid-cols-3 gap-2">
-                  <div className="p-3 rounded-xl bg-white/5 text-center border border-white/5">
-                    <div className="text-[8px] font-bold uppercase text-muted-foreground mb-1">Build</div>
-                    <div className="text-xs font-bold text-green-500">{aiResult.analysis.buildProbability}%</div>
+                  <div className="p-4 rounded-2xl bg-white/5 text-center border border-white/5">
+                    <div className="text-[8px] font-bold uppercase text-muted-foreground mb-1.5">Success</div>
+                    <div className="text-sm font-bold text-green-500">{aiResult.analysis.buildProbability}%</div>
                   </div>
-                  <div className="p-3 rounded-xl bg-white/5 text-center border border-white/5">
-                    <div className="text-[8px] font-bold uppercase text-muted-foreground mb-1">Impact</div>
-                    <div className="text-xs font-bold uppercase">{aiResult.analysis.performanceImpact}</div>
+                  <div className="p-4 rounded-2xl bg-white/5 text-center border border-white/5">
+                    <div className="text-[8px] font-bold uppercase text-muted-foreground mb-1.5">Impact</div>
+                    <div className="text-sm font-bold uppercase text-accent">{aiResult.analysis.performanceImpact}</div>
                   </div>
-                  <div className="p-3 rounded-xl bg-white/5 text-center border border-white/5">
-                    <div className="text-[8px] font-bold uppercase text-muted-foreground mb-1">Security</div>
-                    <div className="text-xs font-bold text-blue-500">SAFE</div>
+                  <div className="p-4 rounded-2xl bg-white/5 text-center border border-white/5">
+                    <div className="text-[8px] font-bold uppercase text-muted-foreground mb-1.5">Security</div>
+                    <div className="text-sm font-bold text-blue-400">PASSED</div>
                   </div>
                 </div>
               </div>
             )}
             
             {loading && (
-              <div className="flex items-center gap-3 p-4 bg-white/5 rounded-xl border border-white/5">
-                <Loader2 className="w-4 h-4 animate-spin text-primary" />
-                <span className="text-[10px] font-bold uppercase tracking-widest animate-pulse">Consulting Vibe Engine...</span>
+              <div className="flex items-center gap-4 p-5 bg-white/5 rounded-2xl border border-white/5">
+                <Loader2 className="w-5 h-5 animate-spin text-primary" />
+                <span className="text-[10px] font-bold uppercase tracking-[0.2em] animate-pulse">Running Neural Simulation...</span>
               </div>
             )}
           </ScrollArea>
 
           {/* Composer Input */}
-          <div className="p-6 bg-black/60 border-t border-white/5 backdrop-blur-xl">
+          <div className="p-6 bg-black/80 border-t border-white/5 backdrop-blur-3xl">
             <div className="relative">
               <Textarea
-                placeholder="Talk to your code..."
+                placeholder="Talk to your code... (e.g., 'Make the preview more vibrant')"
                 value={instruction}
                 onChange={(e) => setInstruction(e.target.value)}
                 onKeyDown={(e) => {
@@ -324,22 +417,22 @@ export default function VibeWorkspace({ params }: { params: Promise<{ id: string
                     handleComposerSubmit();
                   }
                 }}
-                className="min-h-[120px] bg-white/5 border-white/10 text-sm focus-visible:ring-primary rounded-2xl p-4 pr-12 leading-relaxed"
+                className="min-h-[140px] bg-white/5 border-white/10 text-sm focus-visible:ring-primary rounded-3xl p-6 pr-14 leading-relaxed resize-none shadow-2xl"
               />
               <Button 
                 size="icon" 
                 onClick={handleComposerSubmit}
                 disabled={loading || !instruction}
-                className="absolute bottom-4 right-4 h-10 w-10 bg-primary hover:bg-primary/90 rounded-xl shadow-xl"
+                className="absolute bottom-6 right-6 h-10 w-10 bg-primary hover:bg-primary/90 rounded-2xl shadow-2xl transition-all active:scale-95"
               >
-                {loading ? <Loader2 className="animate-spin w-4 h-4" /> : <ChevronRight className="w-5 h-5" />}
+                {loading ? <Loader2 className="animate-spin w-4 h-4" /> : <ChevronRight className="w-6 h-6" />}
               </Button>
             </div>
-            <div className="flex justify-between mt-4">
-              <span className="text-[9px] text-muted-foreground uppercase font-bold tracking-widest">⌘+Enter to submit</span>
-              <div className="flex gap-2">
-                <Search className="w-3 h-3 text-muted-foreground cursor-pointer hover:text-white" />
-                <Maximize2 className="w-3 h-3 text-muted-foreground cursor-pointer hover:text-white" />
+            <div className="flex justify-between mt-5 px-1">
+              <span className="text-[9px] text-muted-foreground uppercase font-bold tracking-[0.2em]">⌘ + Enter to dispatch</span>
+              <div className="flex gap-4">
+                <Search className="w-3.5 h-3.5 text-muted-foreground cursor-pointer hover:text-white transition-colors" />
+                <Maximize2 className="w-3.5 h-3.5 text-muted-foreground cursor-pointer hover:text-white transition-colors" />
               </div>
             </div>
           </div>
