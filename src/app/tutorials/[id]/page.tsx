@@ -18,7 +18,6 @@ import {
   Play,
   Save,
   Rocket,
-  MessageSquare,
   Search,
   Eye,
   Layout as LayoutIcon,
@@ -27,7 +26,10 @@ import {
   Database,
   Github,
   GitBranch,
-  CheckCircle2
+  RefreshCw,
+  ArrowLeft,
+  ArrowRight,
+  ShieldCheck
 } from "lucide-react";
 import { processComposerCommand, CodeAdvisorOutput } from "@/ai/flows/code-advisor";
 import { Badge } from "@/components/ui/badge";
@@ -47,6 +49,7 @@ export default function VibeWorkspace({ params }: { params: Promise<{ id: string
   
   // Workspace State
   const [viewMode, setViewMode] = useState<'code' | 'preview'>('code');
+  const [isPreviewRefreshing, setIsPreviewRefreshing] = useState(false);
   const [files, setFiles] = useState<ProjectFile[]>([
     { path: 'page.tsx', content: `"use client";\n\nexport default function Page() {\n  return (\n    <div className="p-8 space-y-6">\n      <div className="p-12 rounded-3xl bg-primary/10 border border-primary/20 text-center">\n        <h1 className="text-5xl font-bold tracking-tighter">Vibe_App_v1</h1>\n        <p className="mt-4 text-muted-foreground text-xl italic">Live Preview Active</p>\n      </div>\n      <div className="grid grid-cols-2 gap-4">\n        <div className="h-32 rounded-2xl bg-white/5 border border-white/10" />\n        <div className="h-32 rounded-2xl bg-white/5 border border-white/10" />\n      </div>\n    </div>\n  );\n}` },
     { path: 'layout.tsx', content: `export default function Layout({ children }: { children: React.ReactNode }) {\n  return <section className="min-h-screen bg-[#050505] text-white">{children}</section>;\n}` },
@@ -93,6 +96,7 @@ export default function VibeWorkspace({ params }: { params: Promise<{ id: string
 
   const applyChanges = () => {
     if (aiResult) {
+      setIsPreviewRefreshing(true);
       setFiles(prev => {
         const newFiles = [...prev];
         aiResult.suggestedChanges.forEach(change => {
@@ -107,7 +111,12 @@ export default function VibeWorkspace({ params }: { params: Promise<{ id: string
       });
       setAiResult(null);
       setTerminalOutput(prev => [...prev, "[system] Hot Module Replacement active.", "[system] Refreshing Live Preview..."]);
-      toast({ title: "Build Success", description: "Vibe changes synced." });
+      
+      // Simulate HMR delay
+      setTimeout(() => {
+        setIsPreviewRefreshing(false);
+        toast({ title: "Build Success", description: "Vibe changes synced." });
+      }, 800);
     }
   };
 
@@ -166,7 +175,11 @@ export default function VibeWorkspace({ params }: { params: Promise<{ id: string
               variant="ghost" 
               size="sm" 
               className={cn("h-7 text-[9px] font-bold px-3", viewMode === 'preview' && "bg-white/10 text-primary")}
-              onClick={() => setViewMode('preview')}
+              onClick={() => {
+                setViewMode('preview');
+                setIsPreviewRefreshing(true);
+                setTimeout(() => setIsPreviewRefreshing(false), 500);
+              }}
             >
               <Eye className="w-3 h-3 mr-1.5" /> PREVIEW
             </Button>
@@ -281,44 +294,93 @@ export default function VibeWorkspace({ params }: { params: Promise<{ id: string
               </div>
             </div>
           ) : (
-            <div className="flex-1 bg-white/5 m-4 rounded-3xl border border-white/10 overflow-hidden relative group">
-              {/* Simulated App Frame */}
-              <div className="absolute inset-0 bg-background overflow-auto p-8 animate-in fade-in duration-500">
-                 <div className="max-w-4xl mx-auto space-y-8">
-                    <header className="flex justify-between items-center pb-6 border-b border-white/5">
-                      <div className="flex items-center gap-2">
-                        <Globe className="w-5 h-5 text-primary" />
-                        <span className="font-bold tracking-tighter uppercase">Vibe_Service_Live</span>
-                      </div>
-                      <Badge variant="outline" className="border-green-500/20 text-green-500 text-[10px]">OPERATIONAL</Badge>
-                    </header>
-                    
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                      <Card className="bg-white/5 border-white/5 p-6">
-                        <BarChart3 className="w-5 h-5 text-accent mb-4" />
-                        <h4 className="text-sm font-bold opacity-60">Conversion Rate</h4>
-                        <p className="text-3xl font-bold mt-2 tracking-tighter">14.2%</p>
-                      </Card>
-                      <Card className="bg-white/5 border-white/5 p-6">
-                        <Activity className="w-5 h-5 text-primary mb-4" />
-                        <h4 className="text-sm font-bold opacity-60">Avg. Response</h4>
-                        <p className="text-3xl font-bold mt-2 tracking-tighter">180ms</p>
-                      </Card>
-                      <Card className="bg-white/5 border-white/5 p-6">
-                        <LayoutIcon className="w-5 h-5 text-muted-foreground mb-4" />
-                        <h4 className="text-sm font-bold opacity-60">Active Nodes</h4>
-                        <p className="text-3xl font-bold mt-2 tracking-tighter">24</p>
-                      </Card>
-                    </div>
+            <div className="flex-1 bg-[#111] m-4 rounded-3xl border border-white/10 overflow-hidden flex flex-col relative group">
+              {/* Browser Chrome */}
+              <div className="h-10 bg-black/40 border-b border-white/5 flex items-center px-4 gap-4">
+                <div className="flex gap-1.5">
+                  <div className="w-2.5 h-2.5 rounded-full bg-red-500/40" />
+                  <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/40" />
+                  <div className="w-2.5 h-2.5 rounded-full bg-green-500/40" />
+                </div>
+                <div className="flex gap-2">
+                  <ArrowLeft className="w-3.5 h-3.5 text-muted-foreground/40" />
+                  <ArrowRight className="w-3.5 h-3.5 text-muted-foreground/40" />
+                  <RefreshCw 
+                    className={cn("w-3.5 h-3.5 text-muted-foreground cursor-pointer hover:text-white transition-all", isPreviewRefreshing && "animate-spin")} 
+                    onClick={() => {
+                      setIsPreviewRefreshing(true);
+                      setTimeout(() => setIsPreviewRefreshing(false), 800);
+                    }}
+                  />
+                </div>
+                <div className="flex-1 h-6 bg-white/5 rounded-md flex items-center px-3 gap-2">
+                  <ShieldCheck className="w-3 h-3 text-green-500" />
+                  <span className="text-[10px] font-mono text-muted-foreground truncate">localhost:3000/{activeFilePath === 'page.tsx' ? '' : activeFilePath.replace('.tsx', '')}</span>
+                </div>
+              </div>
 
-                    <div className="p-20 rounded-3xl border border-dashed border-white/10 flex flex-col items-center justify-center text-center">
-                       <LayoutIcon className="w-12 h-12 text-muted-foreground/20 mb-4" />
-                       <p className="text-muted-foreground font-medium">Application content rendering from <span className="text-white font-mono">{activeFilePath}</span></p>
+              {/* Simulated App Frame Content */}
+              <div className="flex-1 bg-background overflow-auto relative">
+                {isPreviewRefreshing && (
+                  <div className="absolute inset-0 bg-black/80 z-50 flex items-center justify-center backdrop-blur-sm animate-in fade-in duration-200">
+                    <div className="flex flex-col items-center gap-4">
+                      <div className="relative">
+                        <Loader2 className="w-10 h-10 animate-spin text-primary" />
+                        <Sparkles className="w-4 h-4 text-accent absolute top-0 right-0 animate-bounce" />
+                      </div>
+                      <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-primary animate-pulse">Syncing Vibe...</span>
                     </div>
-                 </div>
+                  </div>
+                )}
+
+                <div className="p-8 animate-in fade-in duration-500">
+                   <div className="max-w-4xl mx-auto space-y-8">
+                      <header className="flex justify-between items-center pb-6 border-b border-white/5">
+                        <div className="flex items-center gap-2">
+                          <Globe className="w-5 h-5 text-primary" />
+                          <span className="font-bold tracking-tighter uppercase">Vibe_Service_Live</span>
+                        </div>
+                        <Badge variant="outline" className="border-green-500/20 text-green-500 text-[10px]">OPERATIONAL</Badge>
+                      </header>
+                      
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <Card className="bg-white/5 border-white/5 p-6 hover:border-primary/20 transition-colors">
+                          <BarChart3 className="w-5 h-5 text-accent mb-4" />
+                          <h4 className="text-sm font-bold opacity-60">Conversion Rate</h4>
+                          <p className="text-3xl font-bold mt-2 tracking-tighter">14.2%</p>
+                        </Card>
+                        <Card className="bg-white/5 border-white/5 p-6 hover:border-primary/20 transition-colors">
+                          <Activity className="w-5 h-5 text-primary mb-4" />
+                          <h4 className="text-sm font-bold opacity-60">Avg. Response</h4>
+                          <p className="text-3xl font-bold mt-2 tracking-tighter">180ms</p>
+                        </Card>
+                        <Card className="bg-white/5 border-white/5 p-6 hover:border-primary/20 transition-colors">
+                          <LayoutIcon className="w-5 h-5 text-muted-foreground mb-4" />
+                          <h4 className="text-sm font-bold opacity-60">Active Nodes</h4>
+                          <p className="text-3xl font-bold mt-2 tracking-tighter">24</p>
+                        </Card>
+                      </div>
+
+                      <div className="p-12 md:p-20 rounded-3xl border border-dashed border-white/10 flex flex-col items-center justify-center text-center bg-white/[0.01]">
+                         <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mb-6">
+                           <Code2 className="w-8 h-8 text-primary/40" />
+                         </div>
+                         <h3 className="text-xl font-bold mb-2">Simulated Runtime Active</h3>
+                         <p className="text-muted-foreground font-medium max-w-md leading-relaxed">
+                           Rendering content from <span className="text-white font-mono bg-white/10 px-1.5 py-0.5 rounded">{activeFilePath}</span>. 
+                           Current intent: <span className="text-primary italic">"{chatHistory.findLast(m => m.role === 'user')?.content || 'Initial Vibe'}"</span>
+                         </p>
+                         <div className="mt-8 flex gap-3">
+                           <Badge variant="secondary" className="bg-white/5 border-white/10">React 19</Badge>
+                           <Badge variant="secondary" className="bg-white/5 border-white/10">Next.js 15</Badge>
+                           <Badge variant="secondary" className="bg-white/5 border-white/10">Tailwind 4</Badge>
+                         </div>
+                      </div>
+                   </div>
+                </div>
               </div>
               <div className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity">
-                <Button variant="secondary" size="sm" className="h-8 text-[10px] font-bold">
+                <Button variant="secondary" size="sm" className="h-8 text-[10px] font-bold shadow-2xl">
                   OPEN IN NEW TAB
                 </Button>
               </div>
@@ -357,6 +419,7 @@ export default function VibeWorkspace({ params }: { params: Promise<{ id: string
                 ))}
                 {isBuilding && <div className="animate-pulse flex gap-3"><span className="text-primary/40 font-bold">...</span><span className="text-primary mr-2">❯</span><span>Compiling...</span></div>}
                 {isPushing && <div className="animate-pulse flex gap-3"><span className="text-primary/40 font-bold">...</span><span className="text-primary mr-2">❯</span><span>Compressing objects: 100% (12/12), done...</span></div>}
+                {isPreviewRefreshing && <div className="text-accent flex gap-3"><span className="opacity-40 font-bold">...</span><span className="mr-2">❯</span><span>HMR: Updating client-side bundles...</span></div>}
               </ScrollArea>
             )}
           </div>
@@ -412,7 +475,7 @@ export default function VibeWorkspace({ params }: { params: Promise<{ id: string
                   <p className="text-xs text-muted-foreground italic mb-6 leading-relaxed">
                     "{aiResult.thought}"
                   </p>
-                  <Button size="lg" className="w-full h-12 bg-primary text-primary-foreground font-bold text-xs tracking-widest" onClick={applyChanges}>
+                  <Button size="lg" className="w-full h-12 bg-primary text-primary-foreground font-bold text-xs tracking-widest shadow-lg active:scale-95 transition-all" onClick={applyChanges}>
                     SYNC VIBE ({aiResult.suggestedChanges.length} FILES)
                   </Button>
                 </div>
