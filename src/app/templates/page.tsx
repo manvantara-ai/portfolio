@@ -132,7 +132,7 @@ export default function TemplatesPage() {
                   <div className="flex items-center justify-between border-t border-white/5 pt-6">
                     <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Difficulty: <span className="text-white italic">{tpl.difficulty}</span></span>
                     <Button asChild size="sm" className="bg-primary text-primary-foreground font-bold rounded-xl group-hover:scale-105 transition-transform">
-                      <Link href="/studio">
+                      <Link href={`/studio?template=${tpl.id}`}>
                         OPEN IN STUDIO <ArrowRight className="ml-2 w-4 h-4" />
                       </Link>
                     </Button>
