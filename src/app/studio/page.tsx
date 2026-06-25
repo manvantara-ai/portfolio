@@ -59,11 +59,11 @@ const DEFAULT_FILES: ProjectFile[] = [
 
 const TEMPLATE_STORE: Record<string, ProjectFile[]> = {
   'saas-pro': [
-    { path: 'page.tsx', content: `"use client";\nimport { BarChart3, Users, Zap, ArrowUpRight } from "lucide-react";\n\nexport default function Dashboard() {\n  return (\n    <div className="p-8 space-y-8 bg-[#020202] text-white min-h-screen">\n      <header className="flex justify-between items-center mb-12">\n        <h1 className="text-4xl font-bold tracking-tight uppercase">SaaS_Enterprise_OS</h1>\n        <div className="flex gap-4">\n          <div className="h-10 w-10 rounded-full bg-primary/20 border border-primary/40" />\n        </div>\n      </header>\n      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">\n        <div className="p-6 rounded-3xl bg-white/5 border border-white/10">\n          <Users className="text-primary w-6 h-6 mb-4" />\n          <div className="text-xs font-bold text-muted-foreground uppercase">Active Users</div>\n          <div className="text-3xl font-bold mt-2">12,842</div>\n        </div>\n        <div className="p-6 rounded-3xl bg-white/5 border border-white/10">\n          <BarChart3 className="text-accent w-6 h-6 mb-4" />\n          <div className="text-xs font-bold text-muted-foreground uppercase">Monthly Revenue</div>\n          <div className="text-3xl font-bold mt-2">$84,200</div>\n        </div>\n        <div className="p-6 rounded-3xl bg-white/5 border border-white/10">\n          <Zap className="text-yellow-500 w-6 h-6 mb-4" />\n          <div className="text-xs font-bold text-muted-foreground uppercase">API Latency</div>\n          <div className="text-3xl font-bold mt-2">12ms</div>\n        </div>\n      </div>\n      <div className="h-96 rounded-[3rem] bg-white/5 border border-white/10 flex items-center justify-center">\n        <span className="text-muted-foreground font-mono">Real-time Visualization Engine Active</span>\n      </div>\n    </div>\n  );\n}` },
+    { path: 'page.tsx', content: `"use client";\nimport { BarChart3, Users, Zap, ArrowUpRight } from "lucide-react";\n\nexport default function Dashboard() {\n  return (\n    <div className="p-8 space-y-8 bg-[#020202] text-white min-h-screen">\n      <header className="flex justify-between items-center mb-12">\n        <h1 className="text-4xl font-bold tracking-tight uppercase text-white">SaaS_Enterprise_OS</h1>\n        <div className="flex gap-4">\n          <div className="h-10 w-10 rounded-full bg-primary/20 border border-primary/40" />\n        </div>\n      </header>\n      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">\n        <div className="p-6 rounded-3xl bg-white/5 border border-white/10">\n          <Users className="text-primary w-6 h-6 mb-4" />\n          <div className="text-xs font-bold text-muted-foreground uppercase">Active Users</div>\n          <div className="text-3xl font-bold mt-2">12,842</div>\n        </div>\n        <div className="p-6 rounded-3xl bg-white/5 border border-white/10">\n          <BarChart3 className="text-accent w-6 h-6 mb-4" />\n          <div className="text-xs font-bold text-muted-foreground uppercase">Monthly Revenue</div>\n          <div className="text-3xl font-bold mt-2">$84,200</div>\n        </div>\n        <div className="p-6 rounded-3xl bg-white/5 border border-white/10">\n          <Zap className="text-yellow-500 w-6 h-6 mb-4" />\n          <div className="text-xs font-bold text-muted-foreground uppercase">API Latency</div>\n          <div className="text-3xl font-bold mt-2">12ms</div>\n        </div>\n      </div>\n      <div className="h-96 rounded-[3rem] bg-white/5 border border-white/10 flex items-center justify-center">\n        <span className="text-muted-foreground font-mono">Real-time Visualization Engine Active</span>\n      </div>\n    </div>\n  );\n}` },
     { path: 'layout.tsx', content: `export default function Layout({ children }: { children: React.ReactNode }) {\n  return <div className="min-h-screen bg-black text-white">{children}</div>;\n}` }
   ],
   'ai-vision': [
-    { path: 'page.tsx', content: `"use client";\nimport { Sparkles, Send, BrainCircuit } from "lucide-react";\n\nexport default function AIChat() {\n  return (\n    <div className="flex flex-col h-screen bg-[#0a0a0a] text-white">\n      <header className="p-6 border-b border-white/5 flex items-center justify-between">\n        <div className="flex items-center gap-3">\n          <BrainCircuit className="text-primary w-6 h-6" />\n          <span className="font-bold tracking-widest uppercase">AI_Vision_V4</span>\n        </div>\n      </header>\n      <div className="flex-1 overflow-auto p-12 space-y-8">\n        <div className="p-8 rounded-3xl bg-white/5 border border-white/10 max-w-2xl">\n          <p className="text-muted-foreground italic leading-relaxed">System: Neural link established. How can I assist with your architectural intent today?</p>\n        </div>\n      </div>\n      <div className="p-8 border-t border-white/5">\n        <div className="max-w-4xl mx-auto relative">\n          <input className="w-full h-16 bg-white/5 rounded-2xl border border-white/10 px-8 focus:ring-primary focus:border-primary outline-none" placeholder="Enter prompt..." />\n          <Send className="absolute right-6 top-5 text-primary w-6 h-6" />\n        </div>\n      </div>\n    </div>\n  );\n}` }
+    { path: 'page.tsx', content: `"use client";\nimport { Sparkles, Send, BrainCircuit } from "lucide-react";\n\nexport default function AIChat() {\n  return (\n    <div className="flex flex-col h-screen bg-[#0a0a0a] text-white">\n      <header className="p-6 border-b border-white/5 flex items-center justify-between">\n        <div className="flex items-center gap-3">\n          <BrainCircuit className="text-primary w-6 h-6" />\n          <span className="font-bold tracking-widest uppercase text-white">AI_Vision_V4</span>\n        </div>\n      </header>\n      <div className="flex-1 overflow-auto p-12 space-y-8">\n        <div className="p-8 rounded-3xl bg-white/5 border border-white/10 max-w-2xl">\n          <p className="text-muted-foreground italic leading-relaxed">System: Neural link established. How can I assist with your architectural intent today?</p>\n        </div>\n      </div>\n      <div className="p-8 border-t border-white/5">\n        <div className="max-w-4xl mx-auto relative">\n          <input className="w-full h-16 bg-white/5 rounded-2xl border border-white/10 px-8 focus:ring-primary focus:border-primary outline-none text-white" placeholder="Enter prompt..." />\n          <Send className="absolute right-6 top-5 text-primary w-6 h-6" />\n        </div>\n      </div>\n    </div>\n  );\n}` }
   ]
 };
 
@@ -98,11 +98,17 @@ function StudioContent() {
     return files.find(f => f.path === activeFilePath) || files[0];
   }, [files, activeFilePath]);
 
-  const previewTitle = useMemo(() => {
-    const match = activeFile.content.match(/<h1[^>]*>(.*?)<\/h1>/i) || 
-                  activeFile.content.match(/<h2[^>]*>(.*?)<\/h2>/i) ||
-                  activeFile.content.match(/title:\s*'([^']+)'/i);
-    return match ? match[1].replace(/<\/?[^>]+(>|$)/g, "") : "Project_Frontier";
+  const previewMetadata = useMemo(() => {
+    const titleMatch = activeFile.content.match(/<h1[^>]*>(.*?)<\/h1>/i) || 
+                      activeFile.content.match(/<h2[^>]*>(.*?)<\/h2>/i) ||
+                      activeFile.content.match(/title:\s*'([^']+)'/i);
+    const descMatch = activeFile.content.match(/<p[^>]*>(.*?)<\/p>/i) ||
+                     activeFile.content.match(/description:\s*'([^']+)'/i);
+    
+    return {
+      title: titleMatch ? titleMatch[1].replace(/<\/?[^>]+(>|$)/g, "") : "Project_Frontier",
+      description: descMatch ? descMatch[1].replace(/<\/?[^>]+(>|$)/g, "") : "Contextual Rendering Active."
+    };
   }, [activeFile.content]);
 
   const handleComposerSubmit = async () => {
@@ -138,8 +144,8 @@ function StudioContent() {
       setIsPreviewRefreshing(true);
       setTerminalOutput(prev => [...prev, "[swc] Transpiling TypeScript...", "[webpack] Bundling client-side assets..."]);
       
-      let nextActivePath = activeFilePath;
       const suggestions = aiResult.suggestedChanges;
+      let nextActivePath = activeFilePath;
 
       setFiles(prev => {
         const newFiles = [...prev];
@@ -150,8 +156,9 @@ function StudioContent() {
           } else {
             newFiles.push({ path: change.path, content: change.content });
             setTerminalOutput(prevOutput => [...prevOutput, `[fs] Created file: ${change.path}`]);
-            if (idx === 0) nextActivePath = change.path;
           }
+          // Focus on the first newly created file if we're generating a project
+          if (idx === 0) nextActivePath = change.path;
         });
         return newFiles;
       });
@@ -164,6 +171,7 @@ function StudioContent() {
         setActiveFilePath(nextActivePath);
         setTerminalOutput(prev => [...prev, "[hmr] Hot Module Replacement successful.", `[preview] Rendering: ${summary}`]);
         toast({ title: "Build Success", description: "Architectural changes successfully compiled and focused." });
+        if (viewMode === 'code') setViewMode('preview');
       }, 1200);
     }
   };
@@ -251,17 +259,50 @@ function StudioContent() {
             <div className="flex-1 flex flex-col overflow-hidden"><div className="flex-1 overflow-auto p-12"><Textarea value={activeFile.content} onChange={(e) => { const newContent = e.target.value; setFiles(prev => prev.map(f => f.path === activeFilePath ? { ...f, content: newContent } : f)); }} className="w-full h-full bg-transparent border-none focus-visible:ring-0 resize-none text-primary/80 leading-relaxed font-mono text-base p-0" spellCheck={false} /></div></div>
           ) : (
             <div className="flex-1 bg-[#111] m-4 rounded-3xl border border-white/10 overflow-hidden flex flex-col relative group">
-              <div className="h-10 bg-black/40 border-b border-white/5 flex items-center px-4 gap-4"><div className="flex gap-2 items-center"><ArrowLeft className="w-3.5 h-3.5 text-muted-foreground/40" /><ArrowRight className="w-3.5 h-3.5 text-muted-foreground/40" /><RefreshCw className={cn("w-3.5 h-3.5 text-muted-foreground cursor-pointer hover:text-white transition-all", isPreviewRefreshing && "animate-spin")} onClick={() => { setIsPreviewRefreshing(true); setTimeout(() => setIsPreviewRefreshing(false), 800); }} /></div><div className="flex-1 h-6 bg-white/5 rounded-md flex items-center px-3 gap-2"><ShieldCheck className="w-3 h-3 text-green-500" /><span className="text-[10px] font-mono text-muted-foreground truncate">studio-live.firebaseapp.com/{activeFilePath === 'page.tsx' ? '' : activeFilePath.replace('.tsx', '')}</span></div><div className="flex gap-1"><Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setPreviewDevice('mobile')}><Smartphone className="w-3 h-3" /></Button><Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setPreviewDevice('tablet')}><Tablet className="w-3 h-3" /></Button><Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setPreviewDevice('desktop')}><Monitor className="w-3 h-3" /></Button></div></div>
+              <div className="h-10 bg-black/40 border-b border-white/5 flex items-center px-4 gap-4"><div className="flex gap-2 items-center"><ArrowLeft className="w-3.5 h-3.5 text-muted-foreground/40" /><ArrowRight className="w-3.5 h-3.5 text-muted-foreground/40" /><RefreshCw className={cn("w-3.5 h-3.5 text-muted-foreground cursor-pointer hover:text-white transition-all", isPreviewRefreshing && "animate-spin")} onClick={() => { setIsPreviewRefreshing(true); setTimeout(() => setIsPreviewRefreshing(false), 800); }} /></div><div className="flex-1 h-6 bg-white/5 rounded-md flex items-center px-3 gap-2"><ShieldCheck className="w-3 h-3 text-green-500" /><span className="text-[10px] font-mono text-muted-foreground truncate">studio-live.firebaseapp.com/{activeFilePath === 'page.tsx' ? '' : activeFilePath.replace('.tsx', '')}</span></div><div className="flex gap-1"><Button variant="ghost" size="icon" className={cn("h-6 w-6", previewDevice === 'mobile' && "text-primary")} onClick={() => setPreviewDevice('mobile')}><Smartphone className="w-3 h-3" /></Button><Button variant="ghost" size="icon" className={cn("h-6 w-6", previewDevice === 'tablet' && "text-primary")} onClick={() => setPreviewDevice('tablet')}><Tablet className="w-3 h-3" /></Button><Button variant="ghost" size="icon" className={cn("h-6 w-6", previewDevice === 'desktop' && "text-primary")} onClick={() => setPreviewDevice('desktop')}><Monitor className="w-3 h-3" /></Button></div></div>
               <div className="flex-1 bg-black overflow-auto relative">
                 {isPreviewRefreshing && (
                   <div className="absolute inset-0 bg-black/80 z-50 flex items-center justify-center backdrop-blur-sm animate-in fade-in duration-200">
-                    <div className="flex flex-col items-center gap-4"><Loader2 className="w-12 h-12 animate-spin text-primary" /><span className="text-[10px] font-bold uppercase tracking-[0.3em] text-primary animate-pulse">Syncing_Context...</span></div>
+                    <div className="flex flex-col items-center gap-4"><Loader2 className="w-12 h-12 animate-spin text-primary" /><span className="text-[10px] font-bold uppercase tracking-[0.3em] text-primary animate-pulse">Compiling_Context...</span></div>
                   </div>
                 )}
                 <div className={cn("p-8 animate-in fade-in duration-500 mx-auto transition-all", previewDevice === 'mobile' ? 'max-w-[375px]' : previewDevice === 'tablet' ? 'max-w-[768px]' : 'max-w-none')}>
                    <div className="space-y-12 py-12">
                       <header className="flex justify-between items-center pb-8 border-b border-white/5"><div className="flex items-center gap-3"><Rocket className="w-6 h-6 text-primary" /><span className="font-headline font-bold text-2xl tracking-tighter uppercase text-white">Studio_Runtime</span></div><Badge variant="outline" className="border-green-500/20 text-green-500 text-[10px] px-3 py-1 font-mono tracking-widest">LIVE</Badge></header>
-                      <div className="space-y-8"><div className="p-16 rounded-[3rem] bg-white/5 border border-white/10 text-center relative overflow-hidden group"><h2 className="text-5xl font-bold tracking-tighter uppercase mb-4 text-white group-hover:text-primary transition-colors">{previewTitle}</h2><p className="text-muted-foreground text-lg italic max-w-md mx-auto leading-relaxed">{chatHistory.findLast(m => m.role === 'model')?.content.slice(0, 100) || "Compilation Stable. Contextual Rendering Active."}...</p><div className="mt-8 flex justify-center gap-4"><Button size="sm" className="rounded-full px-8 font-bold">DISCOVER</Button><Button size="sm" variant="outline" className="rounded-full px-8 font-bold text-white border-white/10 hover:bg-white/5">DOCS</Button></div><div className="absolute -bottom-10 -right-10 w-40 h-40 bg-primary/5 rounded-full blur-3xl group-hover:bg-primary/10 transition-colors" /></div><div className="grid grid-cols-1 md:grid-cols-3 gap-6"><Card className="bg-white/5 border-white/10 p-8 rounded-[2rem] hover:border-primary/30 transition-all"><Box className="w-6 h-6 text-primary mb-4" /><div className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-4">Module_Context</div><p className="text-xs leading-relaxed opacity-60 font-mono text-white">Rendering path: /{activeFilePath}</p></Card><Card className="bg-white/5 border-white/10 p-8 rounded-[2rem] md:col-span-2 hover:border-accent/30 transition-all"><Layers className="w-6 h-6 text-accent mb-4" /><div className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-4">Active_Dependency_Graph</div><div className="flex flex-wrap gap-2">{files.map(f => (<Badge key={f.path} variant="secondary" className="bg-white/5 font-mono text-[9px] border-white/5 text-muted-foreground">{f.path}</Badge>))}</div></Card></div></div>
+                      <div className="space-y-8">
+                        <div className="p-16 rounded-[3rem] bg-white/5 border border-white/10 text-center relative overflow-hidden group">
+                          <h2 className="text-5xl font-bold tracking-tighter uppercase mb-4 text-white group-hover:text-primary transition-colors">{previewMetadata.title}</h2>
+                          <p className="text-muted-foreground text-lg italic max-w-md mx-auto leading-relaxed">{previewMetadata.description}</p>
+                          <div className="mt-8 flex justify-center gap-4"><Button size="sm" className="rounded-full px-8 font-bold">DISCOVER</Button><Button size="sm" variant="outline" className="rounded-full px-8 font-bold text-white border-white/10 hover:bg-white/5">DOCS</Button></div>
+                          <div className="absolute -bottom-10 -right-10 w-40 h-40 bg-primary/5 rounded-full blur-3xl group-hover:bg-primary/10 transition-colors" />
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                          <Card className="bg-white/5 border-white/10 p-8 rounded-[2rem] hover:border-primary/30 transition-all">
+                            <Box className="w-6 h-6 text-primary mb-4" />
+                            <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-4">Module_Context</div>
+                            <p className="text-xs leading-relaxed opacity-60 font-mono text-white">Rendering path: /{activeFilePath}</p>
+                          </Card>
+                          <Card className="bg-white/5 border-white/10 p-8 rounded-[2rem] md:col-span-2 hover:border-accent/30 transition-all">
+                            <Layers className="w-6 h-6 text-accent mb-4" />
+                            <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-4">Active_Dependency_Graph</div>
+                            <div className="flex flex-wrap gap-2">
+                              {files.map(f => (<Badge key={f.path} variant="secondary" className="bg-white/5 font-mono text-[9px] border-white/5 text-muted-foreground">{f.path}</Badge>))}
+                            </div>
+                          </Card>
+                        </div>
+                        {/* Vibe Context Injection */}
+                        {chatHistory.findLast(m => m.role === 'model') && (
+                          <div className="p-8 rounded-3xl bg-primary/5 border border-primary/20 animate-in slide-in-from-bottom-4">
+                            <div className="flex items-center gap-2 mb-4">
+                              <Sparkles className="w-4 h-4 text-primary" />
+                              <span className="text-[10px] font-bold uppercase tracking-widest">Runtime Intelligence</span>
+                            </div>
+                            <p className="text-sm text-muted-foreground leading-relaxed italic">
+                              "{chatHistory.findLast(m => m.role === 'model')?.content.slice(0, 150)}..."
+                            </p>
+                          </div>
+                        )}
+                      </div>
                    </div>
                 </div>
               </div>
