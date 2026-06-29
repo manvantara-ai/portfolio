@@ -4,26 +4,26 @@
 
 @layer base {
   :root {
-    --background: 0 0% 2%;
-    --foreground: 210 20% 98%;
-    --card: 0 0% 5%;
-    --card-foreground: 210 20% 98%;
-    --popover: 0 0% 5%;
-    --popover-foreground: 210 20% 98%;
-    --primary: 217 87% 64%;
+    --background: 45 50% 98%;
+    --foreground: 45 10% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 45 10% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 45 10% 10%;
+    --primary: 45 95% 45%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 0 0% 10%;
-    --secondary-foreground: 210 20% 98%;
-    --muted: 0 0% 15%;
-    --muted-foreground: 210 10% 60%;
-    --accent: 183 80% 74%;
-    --accent-foreground: 210 13% 8%;
+    --secondary: 45 30% 94%;
+    --secondary-foreground: 45 10% 10%;
+    --muted: 45 20% 90%;
+    --muted-foreground: 45 10% 40%;
+    --accent: 35 80% 60%;
+    --accent-foreground: 0 0% 100%;
     --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 20% 98%;
-    --border: 0 0% 15%;
-    --input: 0 0% 15%;
-    --ring: 217 87% 64%;
-    --radius: 0.5rem;
+    --destructive-foreground: 0 0% 98%;
+    --border: 45 20% 88%;
+    --input: 45 20% 88%;
+    --ring: 45 95% 45%;
+    --radius: 0.75rem;
   }
 }
 
@@ -41,15 +41,15 @@
 }
 
 .glass-panel {
-  @apply bg-card/60 backdrop-blur-3xl border border-white/5 shadow-2xl;
+  @apply bg-white/70 backdrop-blur-xl border border-white/20 shadow-xl;
 }
 
-.accent-glow {
-  text-shadow: 0 0 30px hsl(var(--primary) / 0.6);
+.sand-glow {
+  text-shadow: 0 0 20px hsl(var(--primary) / 0.3);
 }
 
-.cobalt-glow {
-  box-shadow: 0 0 40px -10px hsl(var(--primary) / 0.4);
+.architect-shadow {
+  box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.05);
 }
 
 /* Scrollbar Styling */
@@ -61,13 +61,12 @@
   @apply bg-transparent;
 }
 ::-webkit-scrollbar-thumb {
-  @apply bg-white/10 rounded-full;
+  @apply bg-primary/10 rounded-full;
 }
 ::-webkit-scrollbar-thumb:hover {
-  @apply bg-white/20;
+  @apply bg-primary/20;
 }
 
-/* Studio IDE Code Typography */
 .font-mono {
   font-family: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
   font-variant-ligatures: contextual;

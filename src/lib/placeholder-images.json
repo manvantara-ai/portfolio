@@ -1,40 +1,28 @@
 {
   "placeholderImages": [
     {
+      "id": "manvantara-logo",
+      "description": "Official Manvantara Brand Logo",
+      "imageUrl": "https://i.ibb.co/BHDM1Cw4/20260629-141819-2.jpg",
+      "imageHint": "brand logo"
+    },
+    {
       "id": "coding-hero",
-      "description": "A dark cinematic shot of a coding environment with neon accents",
-      "imageUrl": "https://picsum.photos/seed/dev-hero/1200/600",
-      "imageHint": "coding environment"
+      "description": "Architectural workspace with natural lighting",
+      "imageUrl": "https://picsum.photos/seed/arch-hero/1200/600",
+      "imageHint": "modern architecture"
     },
     {
       "id": "template-saas",
-      "description": "SaaS Dashboard UI with complex data visualizations",
+      "description": "Clean SaaS Dashboard UI",
       "imageUrl": "https://picsum.photos/seed/tpl-saas/800/450",
       "imageHint": "dashboard ui"
     },
     {
       "id": "template-ai",
-      "description": "AI Chat interface with glassmorphism effects",
+      "description": "AI Chat interface with soft lighting",
       "imageUrl": "https://picsum.photos/seed/tpl-ai/800/450",
-      "imageHint": "ai chat"
-    },
-    {
-      "id": "template-ecommerce",
-      "description": "Modern e-commerce storefront with high-end product display",
-      "imageUrl": "https://picsum.photos/seed/tpl-shop/800/450",
-      "imageHint": "ecommerce store"
-    },
-    {
-      "id": "template-portfolio",
-      "description": "Minimalist developer portfolio with 3D elements",
-      "imageUrl": "https://picsum.photos/seed/tpl-port/800/450",
-      "imageHint": "developer portfolio"
-    },
-    {
-      "id": "hero-car",
-      "description": "Luxury electric supercar in a dark futuristic studio",
-      "imageUrl": "https://picsum.photos/seed/gear-hero/1200/600",
-      "imageHint": "supercar futuristic"
+      "imageHint": "ai interface"
     }
   ]
 }

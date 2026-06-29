@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Sparkles, Terminal, Code2, Layout, User, LogOut, Menu, Rocket } from "lucide-react";
+import { Sparkles, Terminal, Code2, Layout, User, LogOut, Menu, Rocket, Bot } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -22,14 +22,18 @@ import { useState } from "react";
 import { useAuth, useUser } from "@/firebase";
 import { signInWithPopup, GoogleAuthProvider, signOut } from "firebase/auth";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import Image from "next/image";
+import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const auth = useAuth();
   const { user } = useUser();
+  const logo = PlaceHolderImages.find(img => img.id === 'manvantara-logo');
 
   const navLinks = [
     { href: "/studio", label: "Studio IDE", icon: Code2 },
+    { href: "/assistant", label: "AI Assistant", icon: Bot },
     { href: "/templates", label: "Templates", icon: Layout },
     { href: "/docs", label: "Documentation", icon: Terminal },
   ];
@@ -53,14 +57,22 @@ export function Navbar() {
   };
 
   return (
-    <nav className="sticky top-0 z-50 w-full border-b border-white/5 bg-[#0a0a0a]/80 backdrop-blur-xl">
+    <nav className="sticky top-0 z-50 w-full border-b border-border bg-background/80 backdrop-blur-xl">
       <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-2 group">
-          <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center transition-transform group-hover:scale-110 shadow-[0_0_20px_rgba(59,130,246,0.5)]">
-            <Rocket className="text-primary-foreground w-5 h-5" />
+        <Link href="/" className="flex items-center gap-3 group">
+          <div className="relative w-10 h-10 overflow-hidden rounded-xl bg-white border border-border p-1.5 shadow-sm transition-transform group-hover:scale-105">
+            {logo && (
+              <Image 
+                src={logo.imageUrl} 
+                alt="Manvantara Logo" 
+                fill 
+                className="object-contain p-1"
+                priority
+              />
+            )}
           </div>
-          <span className="font-headline text-xl font-bold tracking-tighter text-white uppercase">
-            TRINITY<span className="text-primary italic">STUDIO</span>
+          <span className="font-headline text-xl font-bold tracking-tighter text-foreground uppercase">
+            MANVANTARA<span className="text-primary italic">STUDIO</span>
           </span>
         </Link>
 
@@ -77,7 +89,7 @@ export function Navbar() {
             </Link>
           ))}
           
-          <div className="h-4 w-[1px] bg-white/10 mx-2" />
+          <div className="h-4 w-[1px] bg-border mx-2" />
 
           {user ? (
             <DropdownMenu>
@@ -91,15 +103,15 @@ export function Navbar() {
                   </Avatar>
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent className="w-56 bg-[#0f0f0f] border-white/10 text-white" align="end" forceMount>
+              <DropdownMenuContent className="w-56 bg-white border-border text-foreground" align="end" forceMount>
                 <DropdownMenuLabel className="font-normal">
                   <div className="flex flex-col space-y-1">
                     <p className="text-sm font-medium leading-none">{user.displayName}</p>
                     <p className="text-xs leading-none text-muted-foreground">{user.email}</p>
                   </div>
                 </DropdownMenuLabel>
-                <DropdownMenuSeparator className="bg-white/5" />
-                <DropdownMenuItem asChild className="focus:bg-white/5 focus:text-white">
+                <DropdownMenuSeparator className="bg-border" />
+                <DropdownMenuItem asChild className="focus:bg-secondary focus:text-foreground">
                   <Link href="/settings">Studio Preferences</Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={handleSignOut} className="text-destructive focus:bg-destructive/10 focus:text-destructive">
@@ -112,7 +124,7 @@ export function Navbar() {
             <Button 
               onClick={handleSignIn}
               variant="default" 
-              className="bg-primary text-primary-foreground font-bold h-9 px-6 rounded-lg text-xs uppercase tracking-widest shadow-lg"
+              className="bg-primary text-primary-foreground font-bold h-9 px-6 rounded-xl text-xs uppercase tracking-widest shadow-md hover:shadow-lg transition-all"
             >
               Start Session
             </Button>
@@ -123,13 +135,13 @@ export function Navbar() {
         <div className="xl:hidden">
           <Sheet open={isOpen} onOpenChange={setIsOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="text-white">
+              <Button variant="ghost" size="icon" className="text-foreground">
                 <Menu className="w-6 h-6" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="bg-[#0a0a0a] border-l border-white/10">
+            <SheetContent side="right" className="bg-background border-l border-border">
               <SheetHeader className="text-left mb-6">
-                <SheetTitle className="text-white uppercase tracking-widest text-sm">Navigation Menu</SheetTitle>
+                <SheetTitle className="text-foreground uppercase tracking-widest text-sm">Navigation Menu</SheetTitle>
               </SheetHeader>
               <div className="flex flex-col gap-6">
                 {navLinks.map((link) => (
@@ -137,7 +149,7 @@ export function Navbar() {
                     key={link.href}
                     href={link.href}
                     onClick={() => setIsOpen(false)}
-                    className="text-lg font-headline font-semibold flex items-center gap-4 text-white hover:text-primary"
+                    className="text-lg font-headline font-semibold flex items-center gap-4 text-foreground hover:text-primary"
                   >
                     <link.icon className="w-6 h-6 text-primary" />
                     {link.label}
@@ -145,11 +157,11 @@ export function Navbar() {
                 ))}
                 
                 {user ? (
-                  <Button onClick={handleSignOut} variant="destructive" className="mt-4 w-full">
+                  <Button onClick={handleSignOut} variant="destructive" className="mt-4 w-full rounded-xl">
                     End Session
                   </Button>
                 ) : (
-                  <Button onClick={handleSignIn} className="mt-4 bg-primary text-primary-foreground w-full">
+                  <Button onClick={handleSignIn} className="mt-4 bg-primary text-primary-foreground w-full rounded-xl">
                     Start Session
                   </Button>
                 )}
